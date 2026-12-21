@@ -1,5 +1,7 @@
 # Third-party materials
 
+**[VidFetch 3.1 binary audit, source downloads and license texts](compliance/README.md)**. Native source verification is incomplete. The table below describes direct dependencies only.
+
 ## Included in the source tree
 
 - [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter), [GPL v3](android/licenses/AdGuard.txt). Modified on 2026-12-20 to extract host rules and exceptions as adhosts.txt and allowed.txt.
@@ -15,7 +17,7 @@ See [the lock file](dependencies.json) for versions and SHA-256 hashes. Licenses
 | [jsoup](https://jsoup.org/) | [MIT](android/licenses/jsoup.txt) |
 | [youtubedl-android](https://github.com/yausername/youtubedl-android) | Native ARM64 payloads from library and ffmpeg AARs. The Kotlin wrapper is excluded. |
 | [Python](https://www.python.org/downloads/) and [QuickJS](https://bellard.org/quickjs/) | [Python notices](android/licenses/python.txt), QuickJS MIT |
-| [FFmpeg and FFprobe](https://ffmpeg.org/legal.html) | The pinned executables contain --enable-gpl and --enable-version3. Treat them as GPL v3 builds. |
+| [FFmpeg and FFprobe](https://ffmpeg.org/legal.html) | The pinned executables contain --enable-gpl and --enable-version3. Treat them as GPL v3 builds. The FFmpeg runtime identifies itself as GPL version 3 or later. |
 | [yt-dlp](https://pypi.org/project/yt-dlp/) | Unlicense |
 | [yt-dlp-ejs](https://pypi.org/project/yt-dlp-ejs/) | Unlicense AND MIT AND ISC |
 | [mutagen](https://pypi.org/project/mutagen/) | GPL-2.0-or-later |

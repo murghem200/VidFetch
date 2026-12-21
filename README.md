@@ -18,7 +18,7 @@ if ($LASTEXITCODE) { throw "Dependency restore failed" }
 cd android
 ~~~
 
-Follow the [local signing instructions](android/README.md#windows-build). The restore script downloads pinned artifacts from Maven Central and PyPI, verifies SHA-256 hashes, and assembles the runtime locally. The repository ships source only. Keep signing keys outside Git. An APK signed with another key cannot update an existing installation.
+Follow the [local signing instructions](android/README.md#windows-build). The restore script downloads pinned artifacts from Maven Central and PyPI, verifies SHA-256 hashes, and assembles the runtime locally. The Git tree excludes the APK. The separate 3.1 release includes native binaries. See the [release audit and source index](compliance/README.md) for open distribution issues. Keep signing keys outside Git. An APK signed with another key cannot update an existing installation.
 
 ## Privacy and security
 
