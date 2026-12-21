@@ -20,7 +20,7 @@ public class Transfers extends Service {
     static volatile Runnable listener;
     static class Job extends Run {
         String id=UUID.randomUUID().toString(),name,url,mode,fmt,ext,label,uri="",tag="";
-        volatile String path="";
+        volatile String path="",source="";
         volatile String status="queued",note="";
         volatile int percent=-1;
         String mirrors="",resolution="";int width,height;long bytes=0,stamp,exactBytes; File prepared; double duration;
@@ -28,11 +28,11 @@ public class Transfers extends Service {
             name=clean(title);url=o.url;mode=o.mode;fmt=o.fmt;ext=o.ext;label=o.title;mirrors=o.mirrors;exactBytes=o.exactBytes;width=o.width;height=o.height;prepared=o.prepared;duration=o.duration;
         }
         Job(JSONObject j)throws Exception{
-            path=j.optString("path");id=j.getString("id");name=j.getString("name");url=j.getString("url");mode=j.getString("mode");fmt=j.getString("fmt");ext=j.getString("ext");
+            source=j.optString("source");path=j.optString("path");id=j.getString("id");name=j.getString("name");url=j.getString("url");mode=j.getString("mode");fmt=j.getString("fmt");ext=j.getString("ext");
             label=j.getString("label");mirrors=j.optString("mirrors");exactBytes=j.optLong("exactBytes");width=j.optInt("width");height=j.optInt("height");resolution=j.optString("resolution");uri=j.optString("uri");tag=j.optString("tag");duration=j.optDouble("duration",0);bytes=j.optLong("bytes");status=j.getString("status");note=j.optString("note");
             if(active()){status="paused";note="توقّف التطبيق، يمكنك الاستئناف";}
         }
-        JSONObject json()throws Exception{return new JSONObject().put("path",path).put("id",id).put("name",name).put("url",url).put("mode",mode).put("fmt",fmt).put("ext",ext).put("label",label).put("width",width).put("height",height).put("resolution",resolution).put("mirrors",mirrors).put("exactBytes",exactBytes).put("uri",uri).put("tag",tag).put("bytes",bytes).put("duration",duration).put("status",status).put("note",note);}
+        JSONObject json()throws Exception{return new JSONObject().put("source",source).put("path",path).put("id",id).put("name",name).put("url",url).put("mode",mode).put("fmt",fmt).put("ext",ext).put("label",label).put("width",width).put("height",height).put("resolution",resolution).put("mirrors",mirrors).put("exactBytes",exactBytes).put("uri",uri).put("tag",tag).put("bytes",bytes).put("duration",duration).put("status",status).put("note",note);}
         boolean active(){return status.equals("queued")||status.equals("working");}
         File folder(Context c){return new File(c.getFilesDir(),"job-"+id);}
         @Override void progress(int pc,String s){
@@ -188,6 +188,18 @@ public class Transfers extends Service {
                 }
             }
             j.check();if(f.length()==0)throw new IOException("الملف فارغ");
+            if(j.mode.equals("direct")&&kind(j.ext).equals("صورة")&&Instagram.cdn(j.url)){
+                BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
+                BitmapFactory.decodeFile(f.getPath(),bounds);
+                if(bounds.outWidth<=0||bounds.outHeight<=0){
+                    f.delete();new File(dir,"complete").delete();
+                    throw new IOException("تعذّر قراءة الصورة. أعد فتح المنشور لتجديد الرابط.");
+                }
+                j.resolution=bounds.outWidth+" × "+bounds.outHeight;
+                if("image/webp".equals(bounds.outMimeType))j.ext="webp";
+                if("image/png".equals(bounds.outMimeType))j.ext="png";
+                if("image/jpeg".equals(bounds.outMimeType))j.ext="jpg";
+            }
             if(j.mode.equals("stream")||j.mode.equals("direct")&&kind(j.ext).equals("فيديو")){
                 android.media.MediaMetadataRetriever retriever=new android.media.MediaMetadataRetriever();
                 long length=0;int w=0,h=0;
@@ -251,6 +263,7 @@ public class Transfers extends Service {
             }
             j.check();v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);
             if(cr.update(uri,v,null,null)<1)throw new IOException("تعذّر نشر الملف");
+            if(!j.source.isEmpty())j.url=j.source;
             j.path=Library.ROOT+"VidFetch/";j.uri=uri.toString();j.ext=e;j.bytes=file.length();
         }catch(Exception e1){cr.delete(uri,null,null);throw e1;}
     }

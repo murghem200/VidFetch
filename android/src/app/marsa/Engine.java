@@ -95,7 +95,15 @@ final class Engine {
     static String exec(Context c,Run r,File dir,boolean ff,int timeout,String... args)throws Exception{
         r.check();File b=runtime(c);String bin=c.getApplicationInfo().nativeLibraryDir;
         List<String> cmd=new ArrayList<>();
-        if(ff)Collections.addAll(cmd,bin+"/libffmpeg.so","-nostdin","-loglevel","error","-y");
+        if(!ff&&args.length==2&&args[0].equals("instagram-media")){
+            try(InputStream in=c.getAssets().open("instagram_media.py")){
+                ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                byte[] buf=new byte[4096];int count;
+                while((count=in.read(buf))!=-1)bytes.write(buf,0,count);
+                Collections.addAll(cmd,bin+"/libpython.so","-B","-c",bytes.toString("UTF-8"),args[1]);
+            }
+            args=new String[0];
+        }else if(ff)Collections.addAll(cmd,bin+"/libffmpeg.so","-nostdin","-loglevel","error","-y");
         else Collections.addAll(cmd,bin+"/libpython.so","-m","yt_dlp","--ignore-config","--no-cache-dir","--no-warnings","--no-colors","--socket-timeout","32","--retries","5","--fragment-retries","5","--extractor-retries","2","--ffmpeg-location",bin+"/libffmpeg.so","--js-runtimes","quickjs:"+bin+"/libqjs.so");
         Collections.addAll(cmd,args);
         ProcessBuilder pb=new ProcessBuilder(cmd).redirectErrorStream(true).directory(dir);
@@ -126,6 +134,7 @@ final class Engine {
     }
     static String error(Throwable e){
         String s=String.valueOf(e.getMessage()),l=s.toLowerCase(Locale.US);
+        if(l.contains("no video formats")||l.contains("no video in this post"))return "لم تظهر روابط الصور في هذه الصفحة. افتح المنشور وحاول مجددًا.";
         if(l.contains("sign in")||l.contains("login")||l.contains("log in"))return "يشترط الموقع تسجيل الدخول أو التحقّق من المستخدم.";
         if(l.contains("ip address is blocked"))return "حجب الموقع هذا المقطع على الشبكة الحالية.";
         if(l.contains("this video is unavailable"))return "الفيديو غير متاح من هذا الرابط.";
@@ -144,6 +153,7 @@ final class Engine {
             r.check();if(!valid(url))throw new IOException("رابط غير صالح");
             HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();r.http=h;
             h.setConnectTimeout(13000);h.setReadTimeout(20000);h.setInstanceFollowRedirects(false);
+            if(Instagram.cdn(url))h.setRequestProperty("Referer","https://www.instagram.com/");
             h.setRequestProperty("User-Agent",UA);h.setRequestProperty("Accept-Encoding","identity");
             if(start>0){h.setRequestProperty("Range","bytes="+start+"-");if(!tag.isEmpty())h.setRequestProperty("If-Range",tag);}
             int status=h.getResponseCode();
@@ -160,7 +170,8 @@ final class Engine {
         Option(String a,String b,String u,String m,String f,String e){title=a;sub=b;url=u;mode=m;fmt=f;ext=e;}
     }
     static class Info {
-        String title,host,thumb=""; double duration;
+        String title,host,thumb="",source=""; double duration;
+        final Map<String,String> covers=new HashMap<>();
         boolean batch;
         List<Option> options=new ArrayList<>();
         LinkedHashMap<String,String> more=new LinkedHashMap<>();
@@ -193,8 +204,10 @@ final class Engine {
     static boolean site(String host){return host.matches("(?i)(.*\\.)?(youtube\\.com|youtu\\.be|youtube-nocookie\\.com|vimeo\\.com|facebook\\.com|fb\\.watch|instagram\\.com|x\\.com|twitter\\.com|tiktok\\.com|soundcloud\\.com|dailymotion\\.com|reddit\\.com|twitch\\.tv|pinterest\\.com|pin\\.it|bilibili\\.com)");}
     static Info inspect(Context c,Run r,String u)throws Exception{
         Info a=new Info(u);String path=Uri.parse(u).getLastPathSegment();if(path==null)path="VidFetch";
-        if(Instagram.host(a.host)&&!Uri.parse(u).getPathSegments().contains("reel")){
-            try{Info media=Instagram.read(u,r);if(media!=null)return media;}catch(Exception unavailable){r.check();}
+        String target=Instagram.canonical(u);
+        if(target!=null){
+            Info media=Instagram.resolve(c,r,target);
+            if(media!=null)return media;
         }
         boolean manifest=ext(path).matches("m3u8|mpd");
         if(!site(a.host)&&!manifest){

@@ -14,6 +14,40 @@ final class Instagram {
     static boolean host(String h){
         return h!=null && (h.equalsIgnoreCase("instagram.com")||h.toLowerCase(Locale.ROOT).endsWith(".instagram.com"));
     }
+    static String canonical(String url){
+        Uri uri=Uri.parse(url);
+        if(!host(uri.getHost()))return null;
+        List<String> path=uri.getPathSegments();
+        if(path.size()>=3&&path.get(0).equals("stories")&&path.get(1).matches("[a-zA-Z0-9._]{1,30}")
+                &&!path.get(1).equals("highlights")&&path.get(2).matches("[0-9]{6,25}"))
+            return "https://www.instagram.com/stories/"+path.get(1)+"/"+path.get(2)+"/";
+        int i=path.indexOf("p");
+        if(i>=0&&i<=1&&path.size()==i+2&&path.get(i+1).matches("[a-zA-Z0-9_-]{3,64}"))
+            return "https://www.instagram.com/p/"+path.get(i+1)+"/";
+        return null;
+    }
+    static boolean matches(JSONObject obj,String key){
+        if(key.equals(obj.optString("code"))||key.equals(obj.optString("shortcode")))return true;
+        String number=obj.optString("pk",obj.optString("id")).split("_",2)[0];
+        if(!number.matches("[0-9]{1,25}"))return false;
+        java.math.BigInteger x=new java.math.BigInteger(number);
+        String chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        StringBuilder out=new StringBuilder();
+        while(x.signum()>0){out.append(chars.charAt(x.intValue()&63));x=x.shiftRight(6);}
+        return key.equals(out.reverse().toString());
+    }
+    static boolean albumMatches(JSONObject obj,String key){
+        if(matches(obj,key))return true;
+        JSONArray children=obj.optJSONArray("carousel_media");
+        JSONObject side=obj.optJSONObject("edge_sidecar_to_children");
+        if(side!=null)children=side.optJSONArray("edges");
+        for(int i=0;children!=null&&i<Math.min(35,children.length());i++){
+            JSONObject child=children.optJSONObject(i);
+            if(child!=null&&child.optJSONObject("node")!=null)child=child.optJSONObject("node");
+            if(child!=null&&matches(child,key))return true;
+        }
+        return false;
+    }
     static boolean cdn(String u){
         if(!valid(u))return false;
         Uri uri=Uri.parse(u);String h=uri.getHost();
@@ -29,36 +63,58 @@ final class Instagram {
         }
         return url;
     }
+    static String thumbnail(JSONArray list){
+        String choice="";int distance=Integer.MAX_VALUE;
+        for(int i=0;list!=null&&i<list.length();i++){
+            JSONObject f=list.optJSONObject(i);if(f==null)continue;
+            String u=f.optString("url",f.optString("src",""));
+            int w=f.optInt("width",f.optInt("config_width"));
+            int delta=Math.abs(w-400);
+            if(w>0&&delta<distance&&cdn(u)){choice=u;distance=delta;}
+        }
+        return choice;
+    }
     static void add(Info a,String u,boolean video){
-        if(!cdn(u)||a.more.size()>=35||a.more.containsKey(u))return;
+        if(!cdn(u)||u.contains("t51.2885-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
         a.more.put(u,(video?"فيديو":"صورة")+"  "+(a.more.size()+1));a.batch=true;
     }
-    static void item(Info a,JSONObject o){
-        if(o==null)return;
+    static void item(Info a,JSONObject o){item(a,o,0);}
+    static void item(Info a,JSONObject o,int level){
+        if(o==null||level>2)return;
         JSONArray children=o.optJSONArray("carousel_media");
         JSONObject side=o.optJSONObject("edge_sidecar_to_children");
         if(side!=null)children=side.optJSONArray("edges");
         if(children!=null){
             for(int i=0;i<children.length()&&i<35;i++){
                 JSONObject child=children.optJSONObject(i);
-                if(child!=null)item(a,child.has("node")?child.optJSONObject("node"):child);
+                if(child!=null)item(a,child.has("node")?child.optJSONObject("node"):child,level+1);
             }
             return;
         }
         String video=best(o.optJSONArray("video_versions"));
         if(video.isEmpty())video=o.optString("video_url","");
-        if(cdn(video)){add(a,video,true);return;}
+        if(cdn(video)){
+            add(a,video,true);
+            JSONObject pics=o.optJSONObject("image_versions2");
+            String preview=pics==null?o.optString("display_url",""):thumbnail(pics.optJSONArray("candidates"));
+            if(cdn(preview))a.covers.put(video,preview);
+            return;
+        }
         if(o.optBoolean("is_video")||o.optInt("media_type")==2)return;
         JSONObject images=o.optJSONObject("image_versions2");
-        String image=best(images!=null?images.optJSONArray("candidates"):o.optJSONArray("display_resources"));
-        add(a,image.isEmpty()?o.optString("display_url",""):image,false);
+        JSONArray sizes=images!=null?images.optJSONArray("candidates"):o.optJSONArray("display_resources");
+        String image=best(sizes);
+        if(image.isEmpty())image=o.optString("display_url","");
+        add(a,image,false);
+        String small=thumbnail(sizes);
+        if(cdn(small))a.covers.put(image,small);
     }
     static void search(Info a,Object value,String id,boolean story,int depth,int[] limit){
         if(depth>36||--limit[0]<0||!a.more.isEmpty())return;
         if(value instanceof JSONObject){
             JSONObject o=(JSONObject)value;
             if(story?id.equals(o.optString("pk"))||id.equals(o.optString("id").split("_")[0]):
-                id.equals(o.optString("shortcode"))||id.equals(o.optString("code")))item(a,o);
+                albumMatches(o,id))item(a,o);
             Iterator<String> it=o.keys();
             while(it.hasNext()&&a.more.isEmpty()&&limit[0]>0)search(a,o.opt(it.next()),id,story,depth+1,limit);
         }else if(value instanceof JSONArray){
@@ -72,10 +128,10 @@ final class Instagram {
         boolean story=path.get(0).equals("stories");
         if(story&&path.size()<3||!story&&!path.contains("p"))return null;
         String id=story?path.get(2):path.get(path.size()-1);
-        Info a=new Info(url);a.title="Instagram "+id;
+        Info a=new Info(url);a.title="Instagram "+id;a.source=url;
         int[] budget={65000};
         for(Element script:d.select("script[type=application/json],script[type=application/ld+json]")){
-            String raw=script.data();if(!raw.contains(id))continue;
+            String raw=script.data();if(!raw.contains(id)&&!raw.contains("carousel_media")&&!raw.contains("edge_sidecar_to_children"))continue;
             try{search(a,new JSONTokener(raw).nextValue(),id,story,0,budget);}catch(JSONException ignored){}
             if(!a.more.isEmpty())return a;
         }
@@ -88,6 +144,31 @@ final class Instagram {
             }
         }
         return a.more.isEmpty()?null:a;
+    }
+    static Info resolve(android.content.Context c,Run run,String target)throws Exception{
+        boolean story=target.contains("/stories/");
+        Info page=null;
+        // The normal page can be a shell. The extractor also handles image-only carousels.
+        if(!story){
+            try{page=read(target.substring(0,target.length()-1),run);}catch(Exception ignored){run.check();}
+            if(page!=null&&page.more.size()>1){page.source=target;return page;}
+        }
+        try{
+            String result=exec(c,run,c.getCacheDir(),false,32,"instagram-media",target);
+            JSONObject product=new JSONObject(result);
+            Info media=new Info(target);media.source=target;
+            media.title=(story?"Story ":"Instagram ")+Uri.parse(target).getLastPathSegment();
+            item(media,product);
+            if(!media.more.isEmpty()){
+                if(!story&&media.more.size()==1&&media.more.values().iterator().next().startsWith("فيديو"))return null;
+                return media;
+            }
+        }catch(Exception ignored){run.check();}
+        if(story){
+            try{page=read(target,run);}catch(Exception ignored){run.check();}
+        }
+        if(page!=null){page.source=target;return page;}
+        throw new IOException(story?"تعذّر الوصول إلى القصة. قد تحتاج إلى تسجيل الدخول أو تكون قد انتهت.":"لم تظهر وسائط المنشور في الصفحة العامة.");
     }
     static Info read(String url,Run run)throws Exception{
         HttpURLConnection h=open(url,run,0,"");

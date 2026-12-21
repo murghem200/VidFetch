@@ -260,7 +260,7 @@ public class Main extends Activity {
         add(c,text("يحفظ التطبيق حتى ٣٦ نتيجة على الجهاز لاستعراضها في «استكشف». إيقاف الميزة يحذف الاقتراحات.",13,muted,false),-1,-2,4);
         title(body,"المتصفح");LinearLayout privacy=card(body);add(privacy,text("الحجب المحلي لنطاقات الإعلانات والتتبع مفعّل افتراضيًا. اضغط الدرع في المتصفح لضبطه أو لمسح بيانات التصفح. لا تنتقل جلسات تسجيل الدخول إلى أداة التنزيل.",14,muted,false),-1,-2,4);
         title(body,"مجلد الحفظ");LinearLayout store=card(body);add(store,text("Download / VidFetch",17,accent,true),-1,-2,0);add(store,text("يمكنك الوصول إلى ملفاتك من مدير الملفات في الهاتف.",14,muted,false),-1,-2,5);
-        title(body,"حول VidFetch");LinearLayout about=card(body);add(about,text("VidFetch   3.2   ·   ARM64",16,ink,true),-1,-2,0);
+        title(body,"حول VidFetch");LinearLayout about=card(body);add(about,text("VidFetch   3.3   ·   ARM64",16,ink,true),-1,-2,0);
         add(about,text("تطبيق عربي بلا إعلانات. تُحفظ التنزيلات وروابطها على جهازك. يرسل البحث كلماتك إلى YouTube، ويتصل تحليل الروابط بمواقع المصادر. استخدمه للمحتوى المسموح لك بحفظه.",14,muted,false),-1,-2,8);
         add(about,text("yt-dlp 2026.12.12  ·  FFmpeg\nPython 3.12  ·  QuickJS  ·  jsoup\nGPLv3  ·  youtubedl-android 0.18.1",13,muted,false),-1,-2,12);
     }
@@ -272,50 +272,126 @@ public class Main extends Activity {
         if(urls.size()>1){Info a=new Info(urls.get(0));a.title="الروابط المشتركة";a.batch=true;for(String u:urls)a.more.put(u,u);choices(a,"");return;}
         analyze(urls.get(0),playlist?1:0);
     }
+    LinearLayout loadingContent;
+    TextView sheetHeading;
+    final List<Run> thumbnailJobs=new ArrayList<>();
+    void stopThumbnails(){
+        for(Run task:thumbnailJobs)task.cancel();
+        thumbnailJobs.clear();
+    }
     void analyze(String s,int mode){
-        if(run!=null)run.cancel();Run r=run=new Run();LinearLayout p=sheet(mode==2?"جارٍ البحث":"جارٍ تحليل الرابط");
-        ProgressBar spin=new ProgressBar(this);add(p,spin,-1,50,24);
-        add(p,text(mode==2?"YouTube":Uri.parse(s).getHost(),14,muted,false),-1,-2,10);
-        modal.setOnCancelListener(d->r.cancel());add(p,btn("إلغاء",tint,accent,()->modal.cancel()),-1,-2,15);
+        if(run!=null)run.cancel();
+        Run r=run=new Run();
+        String ig=mode==0?Instagram.canonical(s):null;
+        boolean story=ig!=null&&ig.contains("/stories/");
+        int shape=ig==null?Skeleton.FORMATS:story?Skeleton.STORY:Skeleton.GRID;
+        LinearLayout p=sheet(mode==2?"نتائج البحث":story?"تنزيل القصة":ig!=null?"تنزيل المنشور":"خيارات التنزيل");
+        loadingContent=p;
+        Dialog active=modal;
+        String host=mode==2?"YouTube":ig!=null?"Instagram":Uri.parse(s).getHost();
+        TextView status=text(host+"  ·  "+(mode==2?"جارٍ البحث":"جارٍ تجهيز المعاينة"),13,muted,false);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(p,status,-1,-2,0);
+        add(p,new Skeleton(this,shape),-1,shape==Skeleton.FORMATS?291:shape==Skeleton.STORY?278:296,7);
+        active.setOnCancelListener(d->r.cancel());
+        if(story)add(p,btn("عرض القصة في صفحة إنستغرام",paper,accent,()->{
+            r.cancel();loadingContent=null;InstagramWindow.show(this,ig);
+        }),-1,-2,6);
+        p.postDelayed(()->{
+            if(!r.stopped&&active.isShowing()&&loadingContent==p)
+                status.setText(host+"  ·  ما زلنا ننتظر استجابة الموقع");
+        },8500);
         io.execute(()->{
             try{Info a=mode==0?inspect(this,r,s):Engine.list(this,r,s,mode==2);
-                runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()){
+                runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()&&active.isShowing()){
                     if(mode==2){remember(s,a);if(tab==4&&settings.getBoolean("remember",false))page(4);}
                     choices(a,mode==2?"":s);
                 }});
-            }catch(Exception e){runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()){
-                LinearLayout err=sheet("تعذّر عرض الخيارات");add(err,text(error(e),15,ink,false),-1,-2,14);
-                if(mode==0&&Instagram.host(Uri.parse(s).getHost()))add(err,text("إذا كانت الوسائط تتطلب تسجيل الدخول، افتح الرابط في المتصفح الداخلي واعرض المنشور أو القصة ثم اضغط زر التنزيل.",14,muted,false),-1,-2,8);
-                if(mode==0)add(err,btn("فتح في المتصفح",paper,ink,()->browse(s)),-1,-2,12);
-                add(err,btn("إعادة المحاولة",tint,accent,()->analyze(s,mode)),-1,-2,14);
+            }catch(Exception e){runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()&&active.isShowing()){
+                LinearLayout err=sheet(ig==null?"تعذّر عرض الخيارات":story?"افتح القصة في إنستغرام":"افتح المنشور في إنستغرام");
+                if(ig!=null){
+                    add(err,text(story?"لم يوفّر إنستغرام رابط القصة مباشرة. اعرضها هنا، وسجّل الدخول في صفحة إنستغرام إذا طلب منك ذلك. لا يمكن استعادة قصة منتهية.":"لم تظهر وسائط المنشور في الصفحة العامة. جرّب عرضه هنا لاختيار الوسائط الظاهرة.",14,muted,false),-1,-2,10);
+                    add(err,btn(story?"عرض القصة هنا":"عرض المنشور هنا",navy,mint,()->InstagramWindow.show(this,ig)),-1,50,16);
+                }else{
+                    add(err,text(error(e),15,ink,false),-1,-2,14);
+                    if(mode==0)add(err,btn("فتح في المتصفح",paper,ink,()->browse(s)),-1,-2,12);
+                }
+                add(err,btn("إعادة المحاولة",tint,accent,()->analyze(s,mode)),-1,-2,10);
             }});}
         });
     }
     LinearLayout sheet(String heading){
-        if(modal!=null)modal.dismiss();Dialog d=modal=new Dialog(this,dark?android.R.style.Theme_Material_Dialog_NoActionBar:android.R.style.Theme_Material_Light_Dialog_NoActionBar);
-        LinearLayout panel=box(false);panel.setBackground(round(bg,22));pad(panel,16,17);
-        LinearLayout row=box(true);add(panel,row,-1,-2,0);fill(row,text(heading,19,ink,true));TextView close=btn("×",paper,muted,d::cancel);close.setTextSize(18);add(row,close,43,44,0);
-        ScrollView sc=new ScrollView(this);LinearLayout content=box(false);sc.addView(content);add(panel,sc,-1,-2,3);
-        if(this instanceof Share)d.setOnDismissListener(x->{
-            if(modal==d&&outer.getVisibility()!=View.VISIBLE&&!isFinishing())finish();
+        stopThumbnails();
+        if(loadingContent!=null&&modal!=null&&modal.isShowing()){
+            LinearLayout p=loadingContent;loadingContent=null;
+            modal.setOnCancelListener(null);sheetHeading.setText(heading);
+            p.removeAllViews();p.setAlpha(.5f);p.animate().alpha(1f).setDuration(150).start();
+            return p;
+        }
+        loadingContent=null;
+        if(modal!=null)modal.dismiss();
+        Dialog d=modal=new Dialog(this,dark?android.R.style.Theme_Material_Dialog_NoActionBar:android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+        LinearLayout panel=box(false);panel.setBackground(round(bg,24));panel.setPadding(dp(15),dp(9),dp(15),dp(16));
+        View handle=new View(this);handle.setBackground(round(dark?0xff765362:0xffd6bec6,2));
+        LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(dp(34),dp(4));hl.gravity=Gravity.CENTER_HORIZONTAL;panel.addView(handle,hl);
+        LinearLayout row=box(true);add(panel,row,-1,-2,7);
+        sheetHeading=text(heading,19,ink,true);fill(row,sheetHeading);
+        TextView close=btn("×",paper,muted,d::cancel);close.setContentDescription("إغلاق");close.setTextSize(19);pad(close,0,0);add(row,close,41,41,0);
+        ScrollView sc=new ScrollView(this);sc.setVerticalScrollBarEnabled(false);
+        LinearLayout content=box(false);sc.addView(content);add(panel,sc,-1,-2,3);
+        d.setOnDismissListener(x->{
+            if(modal==d){
+                stopThumbnails();loadingContent=null;
+                if(this instanceof Share&&outer.getVisibility()!=View.VISIBLE&&!isFinishing())finish();
+            }
         });
-        d.setContentView(panel);d.getWindow().setBackgroundDrawableResource(android.R.color.transparent);d.setCanceledOnTouchOutside(true);d.show();
-        d.getWindow().setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);d.getWindow().setLayout(Math.min(dp(570),getResources().getDisplayMetrics().widthPixels-dp(18)),-2);
+        d.setContentView(panel);d.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        d.getWindow().setDimAmount(.46f);d.setCanceledOnTouchOutside(true);d.show();
+        d.getWindow().setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        d.getWindow().setLayout(Math.min(dp(570),getResources().getDisplayMetrics().widthPixels-dp(10)),-2);
         return content;
     }
+    void preview(Dialog dialog,FrameLayout cell,ImageView image,String url,int height,int sample){
+        Skeleton placeholder=new Skeleton(this,Skeleton.TILE);
+        cell.addView(placeholder,0,new FrameLayout.LayoutParams(-1,height));
+        Run fetch=new Run();thumbnailJobs.add(fetch);
+        io.execute(()->{
+            try{
+                fetch.check();
+                try(InputStream stream=open(url,fetch,0,"").getInputStream()){
+                    BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=sample;
+                    Bitmap b=BitmapFactory.decodeStream(stream,null,opts);
+                    if(b==null)throw new IOException();
+                    runOnUiThread(()->{
+                        if(!dialog.isShowing()||fetch.stopped)return;
+                        cell.removeView(placeholder);image.setImageBitmap(b);
+                        image.setAlpha(0f);image.animate().alpha(1f).setDuration(180).start();
+                    });
+                }
+            }catch(Exception ignored){
+                runOnUiThread(()->{
+                    if(!dialog.isShowing()||fetch.stopped)return;
+                    cell.removeView(placeholder);image.setImageDrawable(glyph(R.drawable.ic_reload,muted,24));
+                    image.setScaleType(ImageView.ScaleType.CENTER);image.setContentDescription("تعذّرت المعاينة");
+                });
+            }finally{if(fetch.http!=null)fetch.http.disconnect();}
+        });
+    }
     void gallery(Info a){
-        LinearLayout p=sheet("تنزيل الوسائط");
+        boolean one=a.more.size()==1;
+        LinearLayout p=sheet(a.source.contains("/stories/")?"تنزيل القصة":one?"تنزيل الوسائط":"اختيار الوسائط");
         Dialog current=modal;
         List<String> urls=new ArrayList<>(a.more.keySet());
         Set<String> picked=new HashSet<>(urls);
         List<TextView> marks=new ArrayList<>();
         LinearLayout header=box(true);add(p,header,-1,-2,4);
-        TextView count=text("",14,ink,true);fill(header,count);
-        TextView all=btn("",tint,accent,()->{});header.addView(all);
+        TextView count=text("",13,muted,false);fill(header,count);
+        TextView all=btn("",tint,accent,()->{});header.addView(all);if(one)header.setVisibility(View.GONE);
         ScrollView viewport=new ScrollView(this);
         LinearLayout rows=box(false);viewport.addView(rows);
         int columns=urls.size()==1?1:urls.size()==2?2:3;
-        int height=Math.min(getResources().getDisplayMetrics().heightPixels/3,dp(urls.size()==1?205:((urls.size()+columns-1)/columns)*112));
+        int square=Math.min(dp(140),(Math.min(dp(570),getResources().getDisplayMetrics().widthPixels-dp(10))-dp(35+5*columns))/columns);
+        int height=Math.min((int)(getResources().getDisplayMetrics().heightPixels*.46f),one?dp(255):((urls.size()+columns-1)/columns)*(square+dp(5)));
         add(p,viewport,-1,1,10);viewport.getLayoutParams().height=height;
         viewport.setOnTouchListener((v,e)->{v.getParent().requestDisallowInterceptTouchEvent(true);return false;});
         TextView download=btn("",navy,mint,()->{
@@ -326,23 +402,27 @@ public class Main extends Activity {
                 boolean video=a.more.get(url).startsWith("فيديو");
                 if(video&&!kind(suffix).equals("فيديو"))suffix="mp4";
                 if(!video&&!kind(suffix).equals("صورة"))suffix="jpg";
-                tasks.add(new Job(a.title+" "+(urls.indexOf(url)+1),new Option(a.more.get(url),"",url,"direct","",suffix)));
+                Job job=new Job(a.title+" "+(urls.indexOf(url)+1),new Option(a.more.get(url),"",url,"direct","",suffix));
+                job.source=a.source;tasks.add(job);
             }
             if(!tasks.isEmpty())begin(tasks);
         });
         Runnable refresh=()->{
             count.setText("المحدّد  "+picked.size()+" / "+urls.size());
             all.setText(picked.size()==urls.size()?"إلغاء الكل":"تحديد الكل");
-            download.setText("تنزيل الأصلي  ·  "+picked.size());
+            download.setText(one?"تنزيل":"تنزيل المحدّد  ·  "+picked.size());
             download.setEnabled(!picked.isEmpty());download.setAlpha(picked.isEmpty()?.45f:1f);
             for(int k=0;k<marks.size();k++){
                 boolean on=picked.contains(urls.get(k));TextView v=marks.get(k);
-                v.setText(on?"✓":"○");v.setBackground(round(on?navy:0x99000000,18));
+                v.setText(on?"✓":"");GradientDrawable bg=round(on?navy:0x55000000,18);
+                bg.setStroke(dp(1),0xeeffffff);v.setBackground(bg);
+                FrameLayout tile=(FrameLayout)v.getParent();
+                tile.setAlpha(on?1f:.58f);tile.setSelected(on);
             }
         };
         all.setOnClickListener(v->{if(picked.size()==urls.size())picked.clear();else picked.addAll(urls);refresh.run();});
         for(int i=0;i<urls.size();i+=columns){
-            LinearLayout row=box(true);add(rows,row,-1,-2,0);
+            LinearLayout row=box(true);add(rows,row,-1,-2,i==0?0:5);
             for(int k=i;k<i+columns;k++){
                 if(k>i)gap(row,5);
                 if(k>=urls.size()){fill(row,new Space(this));continue;}
@@ -350,24 +430,22 @@ public class Main extends Activity {
                 FrameLayout cell=new FrameLayout(this);fill(row,cell);
                 cell.setContentDescription(a.more.get(url));cell.setBackground(round(paper,13));cell.setClipToOutline(true);
                 ImageView img=new ImageView(this);img.setScaleType(urls.size()==1?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
-                cell.addView(img,new FrameLayout.LayoutParams(-1,urls.size()==1?height:dp(107)));
+                cell.addView(img,new FrameLayout.LayoutParams(-1,one?height:square));
                 TextView mark=text("",17,Color.WHITE,true);mark.setGravity(Gravity.CENTER);marks.add(mark);
-                FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(dp(30),dp(30),Gravity.RIGHT|Gravity.TOP);
+                FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(dp(24),dp(24),Gravity.RIGHT|Gravity.TOP);
                 pos.setMargins(0,dp(6),dp(6),0);cell.addView(mark,pos);
-                cell.setOnClickListener(v->{if(!picked.add(url))picked.remove(url);refresh.run();});
-                if(a.more.get(url).startsWith("فيديو")){img.setImageDrawable(glyph(R.drawable.ic_save,accent,44));img.setScaleType(ImageView.ScaleType.CENTER);}
-                else io.execute(()->{
-                    if(!current.isShowing())return;
-                    Run fetch=new Run();
-                    try(InputStream in=open(url,fetch,0,"").getInputStream()){
-                        BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=4;
-                        Bitmap b=BitmapFactory.decodeStream(in,null,opts);
-                        runOnUiThread(()->{if(current.isShowing()&&b!=null)img.setImageBitmap(b);});
-                    }catch(Exception ignored){}finally{if(fetch.http!=null)fetch.http.disconnect();}
-                });
+                if(one)mark.setVisibility(View.GONE);
+                else cell.setOnClickListener(v->{if(!picked.add(url))picked.remove(url);refresh.run();});
+                boolean video=a.more.get(url).startsWith("فيديو");
+                String thumb=a.covers.getOrDefault(url,video?null:url);
+                if(thumb!=null)preview(current,cell,img,thumb,one?height:square,a.covers.containsKey(url)?1:4);
+                if(video){
+                    TextView play=text("▶",16,Color.WHITE,true);play.setGravity(Gravity.CENTER);play.setBackground(round(0x99000000,20));
+                    cell.addView(play,new FrameLayout.LayoutParams(dp(38),dp(38),Gravity.CENTER));
+                }
             }
         }
-        add(p,download,-1,-2,12);refresh.run();
+        add(p,download,-1,51,12);refresh.run();
     }
     void choices(Info a,String src){
         if(a.batch&&!a.more.isEmpty()&&a.more.values().stream().allMatch(x->x.startsWith("صورة")||x.startsWith("فيديو"))){gallery(a);return;}

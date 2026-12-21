@@ -1,6 +1,6 @@
 # Third-party materials
 
-[3.2 source builds and continuing distribution gaps](compliance/3.2.md)
+[3.3 source builds and continuing distribution gaps](compliance/3.3.md)
 
 **[VidFetch 3.1 binary audit, source downloads and license texts](compliance/README.md)**. Native source verification is incomplete. The table below describes direct dependencies only.
 
