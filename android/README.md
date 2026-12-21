@@ -1,8 +1,10 @@
-# VidFetch 3.1
+# VidFetch 3.2
 
 تطبيق تنزيل عربي لأندرويد 10 فأحدث على معمارية arm64-v8a. رمز الحزمة app.marsa. شغّل restore.py من جذر المشروع قبل البناء لاستعادة الاعتمادات. لا يتضمّن مفتاح التوقيع الخاص.
 
 ## الاستخدام
+
+عند مشاركة رابط نصي يفتح VidFetch نافذة عائمة مؤقتة فوق التطبيق المرسل. اضغط زر التنزيل أو أغلق النافذة للعودة. في شبكة الصور تكون العناصر محددة مسبقًا. إذا احتاجت القصة إلى جلسة متصفح فافتحها داخل التطبيق ثم اضغط زر التنزيل عند ظهور الوسائط. لا يدعم ذلك كل القصص أو تدفقات blob.
 
 - اختر مشاركة رابط نصي، ثم اختر «VidFetch». قد تجده ضمن «المزيد» في سامسونج. يمكنك أيضًا لصق الرابط داخل التطبيق أو كتابة عبارة بحث في YouTube.
 - بعد التحليل اضغط الدقة أو الصيغة المطلوبة ليبدأ التنزيل. يعرض الملف المباشر نسخته الأصلية. عند تحويل الصوت أو الصورة، لا يعني اختيار معدل أعلى أن تفاصيل المصدر ستتحسن.
@@ -57,12 +59,12 @@ Output is build\Marsa.apk. For an existing keystore, supply paths with -Key and 
 
 VidFetch application source is supplied under GPL-3.0. See ../LICENSE. The third-party components retain their own licenses. The project uses native Android APIs, aapt2, javac, D8, zipalign and apksigner. No cloud build, analytics SDK or ad SDK is included.
 
-- Native ARM64 runtime files from [youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android), Maven Central [library](https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/library/0.18.1/) and [ffmpeg](https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/ffmpeg/0.18.1/). Python 3.12, QuickJS, FFmpeg and FFprobe. The Kotlin wrapper is not compiled into the application. Native runtime libraries are stored in assets/runtime.zip with symbolic link targets represented as .link entries.
+- Native ARM64 runtime files from [youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android), Maven Central [library](https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/library/0.18.1/) and [ffmpeg](https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/ffmpeg/0.18.1/). Python 3.12, FFmpeg and FFprobe. The standalone QuickJS command is now compiled from source. See ../compliance/3.2.md. The Kotlin wrapper is not compiled into the application. Native runtime libraries are stored in assets/runtime.zip with symbolic link targets represented as .link entries.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) 2026.12.12, yt-dlp-ejs 0.9.0, certifi 2026.11.20, idna 3.22 and mutagen 1.48.1 are included as Python sources in assets/runtime.zip under modules. Distribution metadata and licenses accompany those sources.
 - [jsoup](https://jsoup.org/) 1.21.2 is bundled in deps. Additional notices in licenses. Upstream sources include [Python](https://github.com/python/cpython/tree/3.12), [FFmpeg](https://ffmpeg.org/download.html), and [QuickJS](https://bellard.org/quickjs/).
 
 
-## VidFetch 3.1 third-party notices
+## VidFetch 3.2 third-party notices
 
 - [AdGuard DNS filter](https://github.com/AdguardTeam/AdguardSDNSFilter), GPL-3.0, upstream filter revision dated 2026-12-20 16:12 UTC. The local text files contain simple host rules and host exceptions only, extracted from the [combined filter](https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt). The app matches host suffixes on WebView subrequests, without sending the browsing history to a filter service. The list is bundled, not automatically updated. See licenses/AdGuard.txt.
 - [IBM Plex Sans Arabic](https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic), Regular and SemiBold, SIL Open Font License. See licenses/IBM-OFL.txt.

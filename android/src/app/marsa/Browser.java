@@ -70,7 +70,27 @@ final class Browser {
             String url=web.getUrl();if(!valid(url))return;
             a.settings.edit().putString("fav:"+url,web.getTitle()==null?url:web.getTitle()).apply();a.toast("حُفظت الصفحة في المفضلة");
         }));
-        a.fill(controls,a.icon(R.drawable.ic_save,"تنزيل من الصفحة",()->{if(valid(web.getUrl()))a.analyze(web.getUrl(),0);else a.toast("افتح رابطًا أولًا");},true));
+        a.fill(controls,a.icon(R.drawable.ic_save,"تنزيل من الصفحة",()->{if(valid(web.getUrl()))pageMedia();else a.toast("افتح رابطًا أولًا");},true));
+    }
+    void pageMedia(){
+        WebView view=web;String url=view.getUrl();
+        if(!Instagram.host(Uri.parse(url).getHost())){a.analyze(url,0);return;}
+        boolean story=Uri.parse(url).getPathSegments().contains("stories");
+        String script="(()=>{const root=document.querySelector('article')||document.querySelector('main')||document;"
+            +"return Array.from(root.querySelectorAll('video,img')).filter(x=>{let r=x.getBoundingClientRect();return r.width>=180&&r.height>=160&&r.bottom>0&&r.top<innerHeight&&r.left<innerWidth&&r.right>0})"
+            +".map(x=>[x.tagName,x.currentSrc||x.src]).slice(0,35)})()";
+        view.evaluateJavascript(script,value->{
+            if(view!=web||!url.equals(view.getUrl())||a.isDestroyed())return;
+            Info media=new Info(url);media.title=story?"Instagram Story":"Instagram";
+            try{
+                org.json.JSONArray items=new org.json.JSONArray(value);
+                for(int i=0;i<items.length();i++){
+                    org.json.JSONArray pair=items.getJSONArray(i);
+                    Instagram.add(media,pair.getString(1),"VIDEO".equals(pair.getString(0)));
+                }
+            }catch(Exception ignored){}
+            if(media.more.isEmpty())a.analyze(url,0);else a.gallery(media);
+        });
     }
     void show(String url){
         pane.setVisibility(View.VISIBLE);a.scroll.setVisibility(View.GONE);a.nav.setVisibility(View.GONE);

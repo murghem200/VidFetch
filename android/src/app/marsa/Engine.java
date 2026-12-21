@@ -193,6 +193,9 @@ final class Engine {
     static boolean site(String host){return host.matches("(?i)(.*\\.)?(youtube\\.com|youtu\\.be|youtube-nocookie\\.com|vimeo\\.com|facebook\\.com|fb\\.watch|instagram\\.com|x\\.com|twitter\\.com|tiktok\\.com|soundcloud\\.com|dailymotion\\.com|reddit\\.com|twitch\\.tv|pinterest\\.com|pin\\.it|bilibili\\.com)");}
     static Info inspect(Context c,Run r,String u)throws Exception{
         Info a=new Info(u);String path=Uri.parse(u).getLastPathSegment();if(path==null)path="VidFetch";
+        if(Instagram.host(a.host)&&!Uri.parse(u).getPathSegments().contains("reel")){
+            try{Info media=Instagram.read(u,r);if(media!=null)return media;}catch(Exception unavailable){r.check();}
+        }
         boolean manifest=ext(path).matches("m3u8|mpd");
         if(!site(a.host)&&!manifest){
             HttpURLConnection h=null;

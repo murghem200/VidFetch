@@ -24,6 +24,7 @@ public class Main extends Activity {
     boolean dark;
     Typeface regular,strong; Browser browser;
     void browse(String url){
+        if(this instanceof Share){outer.setVisibility(View.VISIBLE);outer.setBackgroundColor(bg);}
         if(modal!=null)modal.dismiss();
         if(browser==null)browser=new Browser(this);
         resetSelection();tab=3;browser.show(url);
@@ -90,7 +91,10 @@ public class Main extends Activity {
         scroll=new ScrollView(this);scroll.setVerticalScrollBarEnabled(false);body=box(false);scroll.addView(body);
         outer.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));pad(nav,5,5);add(outer,nav,-1,-2,0);setContentView(outer);
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
-        page(0);receive(getIntent());
+        if(this instanceof Share){
+            outer.setVisibility(View.INVISIBLE);getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            receive(getIntent());if(modal==null)finish();
+        }else{page(0);receive(getIntent());}
     }
     public void onBackPressed(){back();}
     void back(){if(selecting){resetSelection();renderJobs();return;}if(tab==3){browser.back();return;}if(tab!=0)page(0);else moveTaskToBack(true);}
@@ -106,9 +110,15 @@ public class Main extends Activity {
         if(s instanceof List)for(Object z:(List<?>)s)b.append(z).append('\n');else if(s!=null)b.append(s).append('\n');
         ClipData data=i.getClipData();if(data!=null)for(int k=0;k<data.getItemCount();k++)b.append(data.getItemAt(k).getText()).append('\n');
         List<String> urls=links(b.toString());if(urls.isEmpty()){toast("لم أجد رابطًا في النص المشترك");return;}
+        if(this instanceof Share){
+            if(urls.size()==1)analyze(urls.get(0),0);
+            else{Info a=new Info(urls.get(0));a.title="الروابط المشتركة";a.batch=true;for(String u:urls)a.more.put(u,u);choices(a,"");}
+            return;
+        }
         page(0);input.setText(TextUtils.join("\n",urls));submit(false);
     }
     void page(int index){
+        if(this instanceof Share){finish();return;}
         resetSelection();
         if(index!=1||tab!=1){history=false;filter=0;query="";}
         if(browser!=null)browser.hide();tab=index;body.removeAllViews();nav.removeAllViews();feed=null;scroll.scrollTo(0,0);
@@ -250,7 +260,7 @@ public class Main extends Activity {
         add(c,text("يحفظ التطبيق حتى ٣٦ نتيجة على الجهاز لاستعراضها في «استكشف». إيقاف الميزة يحذف الاقتراحات.",13,muted,false),-1,-2,4);
         title(body,"المتصفح");LinearLayout privacy=card(body);add(privacy,text("الحجب المحلي لنطاقات الإعلانات والتتبع مفعّل افتراضيًا. اضغط الدرع في المتصفح لضبطه أو لمسح بيانات التصفح. لا تنتقل جلسات تسجيل الدخول إلى أداة التنزيل.",14,muted,false),-1,-2,4);
         title(body,"مجلد الحفظ");LinearLayout store=card(body);add(store,text("Download / VidFetch",17,accent,true),-1,-2,0);add(store,text("يمكنك الوصول إلى ملفاتك من مدير الملفات في الهاتف.",14,muted,false),-1,-2,5);
-        title(body,"حول VidFetch");LinearLayout about=card(body);add(about,text("VidFetch   3.1   ·   ARM64",16,ink,true),-1,-2,0);
+        title(body,"حول VidFetch");LinearLayout about=card(body);add(about,text("VidFetch   3.2   ·   ARM64",16,ink,true),-1,-2,0);
         add(about,text("تطبيق عربي بلا إعلانات. تُحفظ التنزيلات وروابطها على جهازك. يرسل البحث كلماتك إلى YouTube، ويتصل تحليل الروابط بمواقع المصادر. استخدمه للمحتوى المسموح لك بحفظه.",14,muted,false),-1,-2,8);
         add(about,text("yt-dlp 2026.12.12  ·  FFmpeg\nPython 3.12  ·  QuickJS  ·  jsoup\nGPLv3  ·  youtubedl-android 0.18.1",13,muted,false),-1,-2,12);
     }
@@ -275,6 +285,7 @@ public class Main extends Activity {
                 }});
             }catch(Exception e){runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()){
                 LinearLayout err=sheet("تعذّر عرض الخيارات");add(err,text(error(e),15,ink,false),-1,-2,14);
+                if(mode==0&&Instagram.host(Uri.parse(s).getHost()))add(err,text("إذا كانت الوسائط تتطلب تسجيل الدخول، افتح الرابط في المتصفح الداخلي واعرض المنشور أو القصة ثم اضغط زر التنزيل.",14,muted,false),-1,-2,8);
                 if(mode==0)add(err,btn("فتح في المتصفح",paper,ink,()->browse(s)),-1,-2,12);
                 add(err,btn("إعادة المحاولة",tint,accent,()->analyze(s,mode)),-1,-2,14);
             }});}
@@ -285,11 +296,81 @@ public class Main extends Activity {
         LinearLayout panel=box(false);panel.setBackground(round(bg,22));pad(panel,16,17);
         LinearLayout row=box(true);add(panel,row,-1,-2,0);fill(row,text(heading,19,ink,true));TextView close=btn("×",paper,muted,d::cancel);close.setTextSize(18);add(row,close,43,44,0);
         ScrollView sc=new ScrollView(this);LinearLayout content=box(false);sc.addView(content);add(panel,sc,-1,-2,3);
+        if(this instanceof Share)d.setOnDismissListener(x->{
+            if(modal==d&&outer.getVisibility()!=View.VISIBLE&&!isFinishing())finish();
+        });
         d.setContentView(panel);d.getWindow().setBackgroundDrawableResource(android.R.color.transparent);d.setCanceledOnTouchOutside(true);d.show();
         d.getWindow().setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);d.getWindow().setLayout(Math.min(dp(570),getResources().getDisplayMetrics().widthPixels-dp(18)),-2);
         return content;
     }
+    void gallery(Info a){
+        LinearLayout p=sheet("تنزيل الوسائط");
+        Dialog current=modal;
+        List<String> urls=new ArrayList<>(a.more.keySet());
+        Set<String> picked=new HashSet<>(urls);
+        List<TextView> marks=new ArrayList<>();
+        LinearLayout header=box(true);add(p,header,-1,-2,4);
+        TextView count=text("",14,ink,true);fill(header,count);
+        TextView all=btn("",tint,accent,()->{});header.addView(all);
+        ScrollView viewport=new ScrollView(this);
+        LinearLayout rows=box(false);viewport.addView(rows);
+        int columns=urls.size()==1?1:urls.size()==2?2:3;
+        int height=Math.min(getResources().getDisplayMetrics().heightPixels/3,dp(urls.size()==1?205:((urls.size()+columns-1)/columns)*112));
+        add(p,viewport,-1,1,10);viewport.getLayoutParams().height=height;
+        viewport.setOnTouchListener((v,e)->{v.getParent().requestDisallowInterceptTouchEvent(true);return false;});
+        TextView download=btn("",navy,mint,()->{
+            List<Job> tasks=new ArrayList<>();
+            for(String url:urls)if(picked.contains(url)){
+                String path=Uri.parse(url).getLastPathSegment();
+                String suffix=ext(path==null?"":path);
+                boolean video=a.more.get(url).startsWith("فيديو");
+                if(video&&!kind(suffix).equals("فيديو"))suffix="mp4";
+                if(!video&&!kind(suffix).equals("صورة"))suffix="jpg";
+                tasks.add(new Job(a.title+" "+(urls.indexOf(url)+1),new Option(a.more.get(url),"",url,"direct","",suffix)));
+            }
+            if(!tasks.isEmpty())begin(tasks);
+        });
+        Runnable refresh=()->{
+            count.setText("المحدّد  "+picked.size()+" / "+urls.size());
+            all.setText(picked.size()==urls.size()?"إلغاء الكل":"تحديد الكل");
+            download.setText("تنزيل الأصلي  ·  "+picked.size());
+            download.setEnabled(!picked.isEmpty());download.setAlpha(picked.isEmpty()?.45f:1f);
+            for(int k=0;k<marks.size();k++){
+                boolean on=picked.contains(urls.get(k));TextView v=marks.get(k);
+                v.setText(on?"✓":"○");v.setBackground(round(on?navy:0x99000000,18));
+            }
+        };
+        all.setOnClickListener(v->{if(picked.size()==urls.size())picked.clear();else picked.addAll(urls);refresh.run();});
+        for(int i=0;i<urls.size();i+=columns){
+            LinearLayout row=box(true);add(rows,row,-1,-2,0);
+            for(int k=i;k<i+columns;k++){
+                if(k>i)gap(row,5);
+                if(k>=urls.size()){fill(row,new Space(this));continue;}
+                String url=urls.get(k);
+                FrameLayout cell=new FrameLayout(this);fill(row,cell);
+                cell.setContentDescription(a.more.get(url));cell.setBackground(round(paper,13));cell.setClipToOutline(true);
+                ImageView img=new ImageView(this);img.setScaleType(urls.size()==1?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
+                cell.addView(img,new FrameLayout.LayoutParams(-1,urls.size()==1?height:dp(107)));
+                TextView mark=text("",17,Color.WHITE,true);mark.setGravity(Gravity.CENTER);marks.add(mark);
+                FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(dp(30),dp(30),Gravity.RIGHT|Gravity.TOP);
+                pos.setMargins(0,dp(6),dp(6),0);cell.addView(mark,pos);
+                cell.setOnClickListener(v->{if(!picked.add(url))picked.remove(url);refresh.run();});
+                if(a.more.get(url).startsWith("فيديو")){img.setImageDrawable(glyph(R.drawable.ic_save,accent,44));img.setScaleType(ImageView.ScaleType.CENTER);}
+                else io.execute(()->{
+                    if(!current.isShowing())return;
+                    Run fetch=new Run();
+                    try(InputStream in=open(url,fetch,0,"").getInputStream()){
+                        BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=4;
+                        Bitmap b=BitmapFactory.decodeStream(in,null,opts);
+                        runOnUiThread(()->{if(current.isShowing()&&b!=null)img.setImageBitmap(b);});
+                    }catch(Exception ignored){}finally{if(fetch.http!=null)fetch.http.disconnect();}
+                });
+            }
+        }
+        add(p,download,-1,-2,12);refresh.run();
+    }
     void choices(Info a,String src){
+        if(a.batch&&!a.more.isEmpty()&&a.more.values().stream().allMatch(x->x.startsWith("صورة")||x.startsWith("فيديو"))){gallery(a);return;}
         LinearLayout p=sheet(a.options.isEmpty()?"اختر عنصرًا":"الجودة والصيغة");
         TextView name=text(a.title,15,ink,true);name.setMaxLines(3);name.setEllipsize(TextUtils.TruncateAt.END);add(p,name,-1,-2,10);
         if(!src.isEmpty()){
@@ -357,6 +438,9 @@ public class Main extends Activity {
         begin(Collections.singletonList(new Job(name,o)));
     }
     void begin(List<Job> tasks){
+        if(this instanceof Share){
+            enqueue(this,tasks);toast("أُضيف إلى التنزيلات  ·  "+tasks.size());modal.dismiss();finish();return;
+        }
         modal.dismiss();input.setText("");history=false;filter=0;query="";page(1);
         enqueue(this,tasks);
         if(Build.VERSION.SDK_INT>=33&&!settings.getBoolean("asked",false)&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){

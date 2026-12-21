@@ -1,3 +1,9 @@
 <resources><style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
 <item name="android:fontFamily">sans</item><item name="android:colorAccent">#A23C5E</item><item name="android:windowBackground">#200D16</item><item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar">true</item>
+</style><style name="ShareTheme" parent="@style/App">
+<item name="android:windowIsTranslucent">true</item>
+<item name="android:windowBackground">@android:color/transparent</item>
+<item name="android:windowDisablePreview">true</item>
+<item name="android:statusBarColor">@android:color/transparent</item>
+<item name="android:navigationBarColor">@android:color/transparent</item>
 </style></resources>

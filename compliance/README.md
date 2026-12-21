@@ -55,7 +55,7 @@ The upstream [AAR project at 0.18.1](https://github.com/yausername/youtubedl-and
 
 ## Repeat the checks
 
-From the current main branch, use Python 3.12 with a copy of the original release APK. The first and third commands fetch public dependencies. The second command regenerates the measured inventory, selected notices and configuration switches. The recipe mapping is a separate manual attribution.
+From the historical 4e23475 commit, use Python 3.12 with a copy of the original release APK. The first and third commands fetch public dependencies. The second command regenerates the measured inventory, selected notices and configuration switches. The recipe mapping is a separate manual attribution.
 
 ~~~sh
 python restore.py

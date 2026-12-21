@@ -48,7 +48,7 @@ def bundle(source, prefix, dest):
         dest.writestr(prefix + "/" + str(path) + suffix, source.read(entry))
 
 pins = json.loads((root / "dependencies.json").read_text())
-files = [restore(name, digest) for name, digest in pins.items()]
+files = [restore(name, digest) for name, digest in pins.items() if not name.endswith(".jar")]
 with zipfile.ZipFile(app / "assets/runtime.zip", "w", zipfile.ZIP_DEFLATED) as output:
     for file in files:
         if file.suffix == ".jar":
@@ -65,5 +65,8 @@ with zipfile.ZipFile(app / "assets/runtime.zip", "w", zipfile.ZIP_DEFLATED) as o
                 if name.endswith(".zip.so"):
                     with zipfile.ZipFile(io.BytesIO(archive.read(name))) as payload:
                         bundle(payload, prefix, output)
-                else:
+                elif not name.endswith("/libqjs.so"):
                     (native / Path(name).name).write_bytes(archive.read(name))
+
+from source_build import compile_sources
+compile_sources(root)
