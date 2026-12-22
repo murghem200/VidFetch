@@ -105,7 +105,10 @@ public class Main extends Activity {
     }
     public void onBackPressed(){back();}
     void back(){if(selecting){resetSelection();renderJobs();return;}if(tab==3){browser.back();return;}if(tab!=0)page(0);else moveTaskToBack(true);}
-    protected void onResume(){super.onResume();Library.sync(this);Cleanup.schedule(this);}
+    protected void onResume(){
+        super.onResume();Library.sync(this);Cleanup.schedule(this);
+        if(this instanceof Share)Updates.schedule(this);else Updates.start(this);
+    }
     protected void onStart(){super.onStart();if(tab==3&&browser.web!=null)browser.web.onResume();listener=update;update.run();}
     protected void onStop(){if(tab==3&&browser.web!=null)browser.web.onPause();if(listener==update)listener=null;super.onStop();}
     protected void onDestroy(){if(browser!=null)browser.destroy();if(run!=null)run.cancel();if(modal!=null)modal.dismiss();super.onDestroy();}
@@ -150,7 +153,7 @@ public class Main extends Activity {
             item.setCompoundDrawables(null,glyph(icons[n],on?accent:muted,21),null,null);item.setCompoundDrawablePadding(dp(3));fill(nav,item);
         }
         if(tab==4){discover();return;}
-        if(tab==0)home();
+        if(tab==0){Updates.banner(this);home();}
         if(tab==1){
             Library.sync(this);
             LinearLayout sections=box(true);add(body,sections,-1,-2,12);
@@ -265,6 +268,14 @@ public class Main extends Activity {
         fill(languages,btn("العربية",ar?navy:paper,ar?mint:accent,()->{
             if(!ar){Lang.select(this,"ar");recreate();}
         }));
+        Updates.settings(this);
+        title(body,"Instagram");
+        LinearLayout provider=card(body);
+        Switch stories=new Switch(this);stories.setText(t(R.string.story_switch));stories.setTextColor(ink);
+        stories.setChecked(settings.getBoolean("storyProvider",true));
+        stories.setOnCheckedChangeListener((v,on)->settings.edit().putBoolean("storyProvider",on).apply());
+        add(provider,stories,-1,-2,0);
+        add(provider,text(t(R.string.story_privacy),13,muted,false),-1,-2,5);
         retentionSettings();title(body,t(R.string.download_preferences));
         LinearLayout c=card(body);Switch wifi=new Switch(this);wifi.setTextColor(ink);wifi.setText(t(R.string.download_over_wi_fi_only));wifi.setChecked(settings.getBoolean("wifi",false));wifi.setOnCheckedChangeListener((v,b)->settings.edit().putBoolean("wifi",b).apply());add(c,wifi,-1,50,0);
         add(c,text(t(R.string.the_connection_is_checked_when_each),13,muted,false),-1,-2,4);
@@ -277,9 +288,9 @@ public class Main extends Activity {
         add(c,text(t(R.string.vidfetch_stores_up_to_36_results),13,muted,false),-1,-2,4);
         title(body,t(R.string.browser));LinearLayout privacy=card(body);add(privacy,text(t(R.string.ad_and_tracker_domain_blocking_is),14,muted,false),-1,-2,4);
         title(body,t(R.string.save_location));LinearLayout store=card(body);add(store,text("Download / VidFetch",17,accent,true),-1,-2,0);add(store,text(t(R.string.find_your_downloads_in_your_device),14,muted,false),-1,-2,5);
-        title(body,t(R.string.about_vidfetch));LinearLayout about=card(body);add(about,text("VidFetch   3.4   ·   ARM64",16,ink,true),-1,-2,0);
+        title(body,t(R.string.about_vidfetch));LinearLayout about=card(body);add(about,text("VidFetch   3.5   ·   ARM64",16,ink,true),-1,-2,0);
         add(about,text(t(R.string.ad_free_downloader_downloads_and_links),14,muted,false),-1,-2,8);
-        add(about,text("yt-dlp 2026.12.12  ·  FFmpeg\nPython 3.12  ·  QuickJS  ·  jsoup\nGPLv3  ·  youtubedl-android 0.18.1",13,muted,false),-1,-2,12);
+        add(about,text("yt-dlp "+Updates.version(this)+"  ·  FFmpeg\nPython 3.12  ·  QuickJS  ·  jsoup\nGPLv3  ·  youtubedl-android 0.18.1",13,muted,false),-1,-2,12);
     }
     void submit(boolean playlist){
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
@@ -311,10 +322,8 @@ public class Main extends Activity {
         add(p,status,-1,-2,0);
         add(p,new Skeleton(this,shape),-1,shape==Skeleton.FORMATS?291:shape==Skeleton.STORY?278:296,7);
         active.setOnCancelListener(d->r.cancel());
-        if(story)add(p,text(t(R.string.instagram_may_record_a_view_sign),12,muted,false),-1,-2,4);
-        if(story)add(p,btn(t(R.string.view_story_on_instagram),paper,accent,()->{
-            r.cancel();loadingContent=null;InstagramWindow.show(this,ig);
-        }),-1,-2,6);
+        if(story&&settings.getBoolean("storyProvider",true))
+            add(p,text(t(R.string.story_short_notice),12,muted,false),-1,-2,4);
         p.postDelayed(()->{
             if(!r.stopped&&active.isShowing()&&loadingContent==p)
                 status.setText(host+t(R.string.waiting_for_the_site_to_respond));
@@ -326,10 +335,13 @@ public class Main extends Activity {
                     choices(a,mode==2?"":s);
                 }});
             }catch(Exception e){runOnUiThread(()->{if(!r.stopped&&r==run&&!isDestroyed()&&active.isShowing()){
-                LinearLayout err=sheet(ig==null?t(R.string.could_not_show_options):story?t(R.string.open_story_on_instagram):t(R.string.open_post_on_instagram));
-                if(ig!=null){
-                    add(err,text(story?t(R.string.instagram_may_record_a_view_sign):t(R.string.no_media_found_on_the_public),14,muted,false),-1,-2,10);
-                    add(err,btn(story?t(R.string.view_story_here):t(R.string.view_post_here),navy,mint,()->InstagramWindow.show(this,ig)),-1,50,16);
+                LinearLayout err=sheet(ig==null?t(R.string.could_not_show_options):story?t(R.string.download_story):t(R.string.open_post_on_instagram));
+                if(story){
+                    int label=e instanceof Instagram.StoryUnavailable?((Instagram.StoryUnavailable)e).label:R.string.story_lookup_failed;
+                    add(err,text(t(label),14,muted,false),-1,-2,10);
+                }else if(ig!=null){
+                    add(err,text(t(R.string.no_media_found_on_the_public),14,muted,false),-1,-2,10);
+                    add(err,btn(t(R.string.view_post_here),navy,mint,()->InstagramWindow.show(this,ig)),-1,50,16);
                 }else{
                     add(err,text(error(e),15,ink,false),-1,-2,14);
                     if(mode==0)add(err,btn(t(R.string.open_in_browser),paper,ink,()->browse(s)),-1,-2,12);

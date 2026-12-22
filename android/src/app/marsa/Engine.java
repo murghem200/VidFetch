@@ -97,12 +97,15 @@ final class Engine {
     static String exec(Context c,Run r,File dir,boolean ff,int timeout,String... args)throws Exception{
         r.check();File b=runtime(c);String bin=c.getApplicationInfo().nativeLibraryDir;
         List<String> cmd=new ArrayList<>();
-        if(!ff&&args.length==2&&args[0].equals("instagram-media")){
-            try(InputStream in=c.getAssets().open("instagram_media.py")){
+        boolean updater=!ff&&args.length==4&&args[0].equals("update-components");
+        if(updater||!ff&&args.length==2&&(args[0].equals("instagram-media")||args[0].equals("public-story"))){
+            String script=updater?"component_update.py":args[0].equals("public-story")?"public_story.py":"instagram_media.py";
+            try(InputStream in=c.getAssets().open(script)){
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();
                 byte[] buf=new byte[4096];int count;
                 while((count=in.read(buf))!=-1)bytes.write(buf,0,count);
-                Collections.addAll(cmd,bin+"/libpython.so","-B","-c",bytes.toString("UTF-8"),args[1]);
+                Collections.addAll(cmd,bin+"/libpython.so","-B","-s","-P","-c",bytes.toString("UTF-8"));
+                cmd.addAll(Arrays.asList(args).subList(1,args.length));
             }
             args=new String[0];
         }else if(ff)Collections.addAll(cmd,bin+"/libffmpeg.so","-nostdin","-loglevel","error","-y");
@@ -111,8 +114,10 @@ final class Engine {
         ProcessBuilder pb=new ProcessBuilder(cmd).redirectErrorStream(true).directory(dir);
         Map<String,String> env=pb.environment();
         env.put("LD_LIBRARY_PATH",b+"/python/usr/lib:"+b+"/ffmpeg/usr/lib");
-        env.put("PYTHONHOME",b+"/python/usr");env.put("PYTHONPATH",b+"/modules");env.put("PYTHONUTF8","1");
-        env.put("SSL_CERT_FILE",b+"/modules/certifi/cacert.pem");env.put("HOME",c.getFilesDir().toString());
+        env.put("PYTHONHOME",b+"/python/usr");File chosen=updater?null:Updates.active(c);
+        env.put("PYTHONPATH",(chosen==null?"":chosen+File.pathSeparator)+b+"/modules");
+        env.put("PYTHONDONTWRITEBYTECODE","1");env.put("PYTHONUTF8","1");
+        env.put("SSL_CERT_FILE",(chosen==null?b+"/modules":chosen.toString())+"/certifi/cacert.pem");env.put("HOME",c.getFilesDir().toString());
         env.put("TMPDIR",c.getCacheDir().toString());env.put("PATH",env.get("PATH")+":"+bin);
         r.check();Process p=pb.start();r.proc=p;
         ScheduledFuture<?> timer=clock.schedule(()->{if(p.isAlive())p.destroyForcibly();},timeout,TimeUnit.SECONDS);

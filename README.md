@@ -1,14 +1,14 @@
-# VidFetch 3.4
+# VidFetch 3.5
 
-[Download APK for Android ARM64](https://github.com/murghem200/VidFetch/releases/download/v3.4/VidFetch-3.4-arm64.apk) · [Release notes](CHANGELOG.md)
+[Download APK for Android ARM64](https://github.com/murghem200/VidFetch/releases/download/v3.5/VidFetch-3.5-arm64.apk) · [Release notes](CHANGELOG.md)
 
-[3.4 build provenance, notices and limitations](compliance/3.4.md)
+[3.5 build provenance, notices and limitations](compliance/3.5.md)
 
 An Arabic-first Android media downloader and player for ARM64 devices running Android 10 or later.
 
 **[User guide](android/README.md)** · [Build](#build) · [Dependencies and licensing](THIRD_PARTY.md)
 
-VidFetch accepts shared links, lists available formats, and manages downloads in Android's public Downloads folder. The app includes a tabbed WebView, local domain filtering, playback controls, and a searchable download history with optional expiration. Version 3.4 adds an English and Arabic interface, checks the exact story in the Instagram viewer and keeps album selection and skeleton previews. [How to open a story](android/README.md#instagram-stories). A live signed-in story download remains unverified. Version 3.1 introduced batch move, share and delete, plus reconciliation when files disappear outside the app.
+VidFetch accepts shared links, lists available formats, and manages downloads in Android's public Downloads folder. The app includes a tabbed WebView, local domain filtering, playback controls, and a searchable download history with optional expiration. Version 3.5 adds [direct public story lookup](android/README.md#instagram-stories) and [independent component updates](android/README.md#updates). Version 3.1 introduced batch move, share and delete, plus reconciliation when files disappear outside the app.
 
 Only download material you have permission to save. Site support varies. The app does not decrypt DRM. A native Windows edition is planned. Windows currently serves as the build host.
 
@@ -22,9 +22,11 @@ if ($LASTEXITCODE) { throw "Dependency restore failed" }
 cd android
 ~~~
 
-Follow the [local signing instructions](android/README.md#windows-build). The restore script downloads pinned artifacts from Maven Central and PyPI, verifies SHA-256 hashes, and assembles the runtime locally. The Git tree excludes the APK. The separate 3.4 release includes native binaries. See the [release audit and source index](compliance/3.4.md) for open distribution issues. Keep signing keys outside Git. An APK signed with another key cannot update an existing installation.
+Follow the [local signing instructions](android/README.md#windows-build). The restore script downloads pinned artifacts from Maven Central and PyPI, verifies SHA-256 hashes, and assembles the runtime locally. The Git tree excludes the APK. The separate 3.5 release includes native binaries. See the [release audit and source index](compliance/3.5.md) for open distribution issues. Keep signing keys outside Git. An APK signed with another key cannot update an existing installation.
 
 ## Privacy and security
+
+External story lookup is enabled by default. If Instagram provides no file, StoryNavigation can receive the profile name, public profile ID and IP address. Daily GitHub release checks and PyPI component updates are also enabled by default. All three switches are in Settings. Read the [data flow and controls](android/README.md#instagram-stories) before use.
 
 Downloads, source links, bookmarks and history are stored locally. Removing a file can leave its link in history. Deleting history does not remove files or bookmarks. Search queries and requests reach the selected sites. The browser supports JavaScript and HTTP. Prefer HTTPS. Avoid sharing logs with private URLs, account details or device identifiers.
 

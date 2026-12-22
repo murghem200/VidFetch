@@ -22,7 +22,7 @@ final class Instagram {
         if(!valid(url)||!host(uri.getHost()))return null;
         List<String> path=uri.getPathSegments();
         if(path.size()>=2&&path.get(0).equals("stories")&&path.get(1).matches("[a-zA-Z0-9._]{1,30}")
-                &&!path.get(1).equalsIgnoreCase("highlights")){
+                &&!path.get(1).equalsIgnoreCase("highlights")&&!path.get(1).matches("[.]+")){
             String id=path.size()==3?path.get(2):path.size()==2?uri.getQueryParameter("story_media_id"):null;
             if(id!=null&&id.matches("[0-9]{6,25}(_[0-9]{1,25})?"))
                 return "https://www.instagram.com/stories/"+path.get(1).toLowerCase(Locale.ROOT)+"/"+id.split("_")[0]+"/";
@@ -82,7 +82,7 @@ final class Instagram {
         return choice;
     }
     static void add(Info a,String u,boolean video){
-        if(!cdn(u)||u.contains("t51.2885-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
+        if(!cdn(u)||u.contains("t51.2885-19")||u.contains("t51.82787-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
         a.more.put(u,(video?t(R.string.video):t(R.string.image))+"  "+(a.more.size()+1));a.batch=true;
     }
     static void item(Info a,JSONObject o){item(a,o,0);}
@@ -156,6 +156,22 @@ final class Instagram {
     static Info resolve(android.content.Context c,Run run,String target)throws Exception{
         boolean story=target.contains("/stories/");
         Info page=null;
+        if(story){
+            try{page=read(target,run);}catch(Exception ignored){run.check();}
+            if(page!=null){page.source=target;return page;}
+            if(Transfers.prefs(c).getBoolean("storyProvider",true)){
+                try{
+                    JSONObject result=new JSONObject(exec(c,run,c.getCacheDir(),false,43,"public-story",target));
+                    if("private".equals(result.optString("state")))throw new StoryUnavailable(R.string.story_private);
+                    if(Uri.parse(target).getLastPathSegment().equals(result.optString("pk"))){
+                        Info found=new Info(target);found.title="Instagram Story "+result.getString("pk");
+                        found.source=target;item(found,result);
+                        if(found.more.size()==1)return found;
+                    }
+                    if("unavailable".equals(result.optString("state")))throw new StoryUnavailable(R.string.story_missing);
+                }catch(StoryUnavailable e){throw e;}catch(Exception ignored){run.check();}
+            }
+        }
         // The normal page can be a shell. The extractor also handles image-only carousels.
         if(!story){
             try{page=read(target.substring(0,target.length()-1),run);}catch(Exception ignored){run.check();}
@@ -172,11 +188,14 @@ final class Instagram {
                 return media;
             }
         }catch(Exception ignored){run.check();}
-        if(story){
-            try{page=read(target,run);}catch(Exception ignored){run.check();}
-        }
+        if(story)throw new StoryUnavailable(Transfers.prefs(c).getBoolean("storyProvider",true)?
+            R.string.story_lookup_failed:R.string.story_disabled);
         if(page!=null){page.source=target;return page;}
-        throw new IOException(story?t(R.string.could_not_access_the_story_it):t(R.string.the_public_page_did_not_provide));
+        throw new IOException(t(R.string.the_public_page_did_not_provide));
+    }
+    static final class StoryUnavailable extends IOException{
+        final int label;
+        StoryUnavailable(int label){this.label=label;}
     }
     static Info read(String url,Run run)throws Exception{
         HttpURLConnection h=open(url,run,0,"");

@@ -20,6 +20,7 @@ public final class Lang extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        Updates.worker.execute(()->Updates.clean(this));
         strings = localized(this).getResources();
     }
 

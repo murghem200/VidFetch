@@ -1,3 +1,10 @@
+# VidFetch 3.5
+
+- Resolve individual public Instagram stories inside the share sheet with exact ID matching and an optional external lookup. No sign-in prompts or embedded browser in the story share flow. See the [privacy controls](android/README.md#instagram-stories).
+- Separate daily GitHub release alerts from daily PyPI updates for yt-dlp, yt-dlp-ejs, certifi, idna and mutagen. Check versions, reinstall or restore bundled modules in Settings.
+- The app checks package origins, versions, compatibility, SHA-256 and archive paths and tests the staged imports before switching. Native components remain part of the APK. [Distribution review](compliance/3.5.md)
+- Run `python -B tools/test_public_story.py` and `python -B tools/test_update.py` for offline tests. An actual newer PyPI release and a notification for a future APK remain unverified.
+
 # VidFetch 3.4
 
 - Select Arabic or English under Settings. The selected layout direction follows the language.
