@@ -25,16 +25,18 @@ public class Transfers extends Service {
         volatile String path="",source="";
         volatile String status="queued",note="";
         volatile int percent=-1;
+        String storyAudio="";boolean requireAudio;
         String mirrors="",resolution="";int width,height;long bytes=0,stamp,exactBytes; File prepared; double duration;
         Job(String title,Option o){
             name=clean(title);url=o.url;mode=o.mode;fmt=o.fmt;ext=o.ext;label=o.title;mirrors=o.mirrors;exactBytes=o.exactBytes;width=o.width;height=o.height;prepared=o.prepared;duration=o.duration;
         }
         Job(JSONObject j)throws Exception{
+            storyAudio=j.optString("storyAudio");requireAudio=j.optBoolean("requireAudio");
             source=j.optString("source");path=j.optString("path");id=j.getString("id");name=j.getString("name");url=j.getString("url");mode=j.getString("mode");fmt=j.getString("fmt");ext=j.getString("ext");
             label=j.getString("label");mirrors=j.optString("mirrors");exactBytes=j.optLong("exactBytes");width=j.optInt("width");height=j.optInt("height");resolution=j.optString("resolution");uri=j.optString("uri");tag=j.optString("tag");duration=j.optDouble("duration",0);bytes=j.optLong("bytes");status=j.getString("status");note=j.optString("note");
             if(active()){status="paused";note=t(R.string.app_stopped_you_can_resume);}
         }
-        JSONObject json()throws Exception{return new JSONObject().put("source",source).put("path",path).put("id",id).put("name",name).put("url",url).put("mode",mode).put("fmt",fmt).put("ext",ext).put("label",label).put("width",width).put("height",height).put("resolution",resolution).put("mirrors",mirrors).put("exactBytes",exactBytes).put("uri",uri).put("tag",tag).put("bytes",bytes).put("duration",duration).put("status",status).put("note",note);}
+        JSONObject json()throws Exception{return new JSONObject().put("storyAudio",storyAudio).put("requireAudio",requireAudio).put("source",source).put("path",path).put("id",id).put("name",name).put("url",url).put("mode",mode).put("fmt",fmt).put("ext",ext).put("label",label).put("width",width).put("height",height).put("resolution",resolution).put("mirrors",mirrors).put("exactBytes",exactBytes).put("uri",uri).put("tag",tag).put("bytes",bytes).put("duration",duration).put("status",status).put("note",note);}
         boolean active(){return status.equals("queued")||status.equals("working");}
         File folder(Context c){return new File(c.getFilesDir(),"job-"+id);}
         @Override void progress(int pc,String s){
@@ -177,7 +179,9 @@ public class Transfers extends Service {
                 if(j.mode.equals("direct"))f=raw;
                 else{
                     f=new File(dir,"result."+j.ext);j.progress(-1,t(R.string.converting));
-                    if(j.mode.equals("audio")){
+                    if(j.mode.equals("storyAudio")){
+                        StoryMovie.render(this,j,raw,f);
+                    }else if(j.mode.equals("audio")){
                         List<String> cmd=new ArrayList<>(Arrays.asList("-protocol_whitelist","file,pipe","-i",raw.toString(),"-map","0:a:0","-vn","-c:a",j.ext.equals("mp3")?"libmp3lame":j.ext.equals("opus")?"libopus":j.ext.equals("wav")?"pcm_s16le":"aac"));
                         if(!j.fmt.isEmpty())Collections.addAll(cmd,"-b:a",j.fmt+"k");
                         cmd.add(f.toString());exec(this,j,dir,true,10800,cmd.toArray(new String[0]));
@@ -190,7 +194,7 @@ public class Transfers extends Service {
                 }
             }
             j.check();if(f.length()==0)throw new IOException(t(R.string.empty_file));
-            if(j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.image))&&Instagram.cdn(j.url)){
+            if(j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.image))&&Instagram.file(j.url)){
                 BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
                 BitmapFactory.decodeFile(f.getPath(),bounds);
                 if(bounds.outWidth<=0||bounds.outHeight<=0){
@@ -202,14 +206,19 @@ public class Transfers extends Service {
                 if("image/png".equals(bounds.outMimeType))j.ext="png";
                 if("image/jpeg".equals(bounds.outMimeType))j.ext="jpg";
             }
-            if(j.mode.equals("stream")||j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.video))){
+            if(j.mode.equals("stream")||j.mode.equals("storyAudio")||j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.video))){
                 android.media.MediaMetadataRetriever retriever=new android.media.MediaMetadataRetriever();
-                long length=0;int w=0,h=0;
+                long length=0;int w=0,h=0;boolean audio=false;
                 try{retriever.setDataSource(f.toString());
+                    audio="yes".equalsIgnoreCase(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
                     w=Integer.parseInt(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
                     h=Integer.parseInt(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
                     length=Long.parseLong(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));}
                 catch(Exception ignored){}finally{retriever.release();}
+                if(j.requireAudio&&!audio){
+                    f.delete();new File(dir,"complete").delete();
+                    throw new IOException(t(R.string.story_no_sound));
+                }
                 if(j.source!=null&&j.source.startsWith("https://www.instagram.com/stories/")&&(w<=0||h<=0||length<=0)){
                     f.delete();new File(dir,"complete").delete();
                     throw new IOException(t(R.string.invalid_story_video));
@@ -270,6 +279,7 @@ public class Transfers extends Service {
             j.check();v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);
             if(cr.update(uri,v,null,null)<1)throw new IOException(t(R.string.could_not_publish_file));
             if(!j.source.isEmpty())j.url=j.source;
+            j.storyAudio="";
             j.path=Library.ROOT+"VidFetch/";j.uri=uri.toString();j.ext=e;j.bytes=file.length();
         }catch(Exception e1){cr.delete(uri,null,null);throw e1;}
     }

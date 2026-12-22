@@ -107,7 +107,8 @@ public class Main extends Activity {
     void back(){if(selecting){resetSelection();renderJobs();return;}if(tab==3){browser.back();return;}if(tab!=0)page(0);else moveTaskToBack(true);}
     protected void onResume(){
         super.onResume();Library.sync(this);Cleanup.schedule(this);
-        if(this instanceof Share)Updates.schedule(this);else Updates.start(this);
+        if(this instanceof Share)Updates.schedule(this);
+        else{listener=update;update.run();Updates.start(this);}
     }
     protected void onStart(){super.onStart();if(tab==3&&browser.web!=null)browser.web.onResume();listener=update;update.run();}
     protected void onStop(){if(tab==3&&browser.web!=null)browser.web.onPause();if(listener==update)listener=null;super.onStop();}
@@ -288,7 +289,7 @@ public class Main extends Activity {
         add(c,text(t(R.string.vidfetch_stores_up_to_36_results),13,muted,false),-1,-2,4);
         title(body,t(R.string.browser));LinearLayout privacy=card(body);add(privacy,text(t(R.string.ad_and_tracker_domain_blocking_is),14,muted,false),-1,-2,4);
         title(body,t(R.string.save_location));LinearLayout store=card(body);add(store,text("Download / VidFetch",17,accent,true),-1,-2,0);add(store,text(t(R.string.find_your_downloads_in_your_device),14,muted,false),-1,-2,5);
-        title(body,t(R.string.about_vidfetch));LinearLayout about=card(body);add(about,text("VidFetch   3.5   ·   ARM64",16,ink,true),-1,-2,0);
+        title(body,t(R.string.about_vidfetch));LinearLayout about=card(body);add(about,text("VidFetch   3.6   ·   ARM64",16,ink,true),-1,-2,0);
         add(about,text(t(R.string.ad_free_downloader_downloads_and_links),14,muted,false),-1,-2,8);
         add(about,text("yt-dlp "+Updates.version(this)+"  ·  FFmpeg\nPython 3.12  ·  QuickJS  ·  jsoup\nGPLv3  ·  youtubedl-android 0.18.1",13,muted,false),-1,-2,12);
     }
@@ -433,14 +434,21 @@ public class Main extends Activity {
                 if(video&&!kind(suffix).equals(t(R.string.video)))suffix="mp4";
                 if(!video&&!kind(suffix).equals(t(R.string.image)))suffix="jpg";
                 Job job=new Job(a.title+" "+(urls.indexOf(url)+1),new Option(a.more.get(url),"",url,"direct","",suffix));
-                job.source=a.source;tasks.add(job);
+                job.source=a.source;job.storyAudio=a.storyAudio;job.requireAudio=a.requireAudio;
+                if(!job.storyAudio.isEmpty())job.mode="storyAudio";
+                tasks.add(job);
             }
             if(!tasks.isEmpty())begin(tasks);
         });
         Runnable refresh=()->{
             count.setText(t(R.string.selected)+picked.size()+" / "+urls.size());
             all.setText(picked.size()==urls.size()?t(R.string.deselect_all):t(R.string.select_all));
-            download.setText(one?t(R.string.download):t(R.string.download_selected)+picked.size());
+            String label=t(R.string.download);
+            if(one&&a.source.contains("/stories/")){
+                boolean movie=a.more.get(urls.get(0)).startsWith(t(R.string.video));
+                label+="  ·  "+(movie?"MP4":t(R.string.image));
+            }
+            download.setText(one?label:t(R.string.download_selected)+picked.size());
             download.setEnabled(!picked.isEmpty());download.setAlpha(picked.isEmpty()?.45f:1f);
             for(int k=0;k<marks.size();k++){
                 boolean on=picked.contains(urls.get(k));TextView v=marks.get(k);

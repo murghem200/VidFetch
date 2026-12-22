@@ -39,7 +39,8 @@ def public_media(url):
                     if not matches(entry) and not any(matches(x) for x in entry.get('carousel_media') or []):
                         continue
                 fields = ('video_versions', 'video_url', 'image_versions2', 'display_url',
-                          'display_resources', 'is_video', 'media_type')
+                          'display_resources', 'is_video', 'media_type', 'audio_url', 'has_audio',
+                          'music_metadata', 'story_music_stickers')
                 def compact(item):
                     return {field: item[field] for field in fields if field in item}
                 selected = compact(entry)

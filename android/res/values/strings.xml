@@ -308,8 +308,8 @@
     <string name="story_lookup_failed">Could not retrieve a public file for this story. Try again later.</string>
     <string name="story_disabled">No public file from Instagram. You can enable external story lookup in Settings.</string>
     <string name="story_switch">Look up public stories externally</string>
-    <string name="story_privacy">When Instagram returns no file, StoryNavigation receives the profile name and may use its public ID. It can see your IP address. No login or shared URL is sent.</string>
-    <string name="story_short_notice">Public story lookup via StoryNavigation · Manage in Settings</string>
+    <string name="story_privacy">When Instagram returns no file, Insnoop receives the profile name and may use its public ID. It can see your IP address. No login or shared URL is sent.</string>
+    <string name="story_short_notice">Public story lookup via Insnoop · Manage in Settings</string>
     <string name="updates">Updates</string>
     <string name="app_checks">Notify me about VidFetch releases</string>
     <string name="module_checks">Update download components automatically</string>
@@ -327,4 +327,5 @@
     <string name="restore_modules">Restore bundled components and turn off auto-update</string>
     <string name="restored">Bundled components restored</string>
     <string name="no_app_update">No newer VidFetch release found at last check.</string>
+    <string name="story_no_sound">The story has music but no playable soundtrack was available. No silent copy was saved.</string>
 </resources>

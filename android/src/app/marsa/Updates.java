@@ -54,7 +54,7 @@ public final class Updates extends JobService {
     }
     static String installed(Context c){
         try{return c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName;}
-        catch(Exception ignored){return "3.5";}
+        catch(Exception ignored){return "3.6";}
     }
     static String available(Context c){
         String remote=prefs(c).getString("latestApp","");

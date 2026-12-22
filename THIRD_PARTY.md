@@ -1,10 +1,10 @@
 # Third-party materials
 
-[3.5 source builds and continuing distribution gaps](compliance/3.5.md)
+[3.6 source builds and continuing distribution gaps](compliance/3.6.md)
 
 **[VidFetch 3.1 binary audit, source downloads and license texts](compliance/README.md)**. Native source verification is incomplete. The table below describes direct dependencies only.
 
-The APK ships the pinned baseline. Optional on-device updates obtain the five Python distributions directly from PyPI and retain their distribution metadata and included notices. The active set may differ from the APK. StoryNavigation is an independent network service. No third-party viewer code is bundled.
+The APK ships the pinned baseline. Optional on-device updates obtain the five Python distributions directly from PyPI and retain their distribution metadata and included notices. The active set may differ from the APK. [Insnoop](https://insnoop.com/) is an independent network service. No third-party viewer code is bundled.
 
 ## Included in the source tree
 

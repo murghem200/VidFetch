@@ -1,3 +1,10 @@
+# VidFetch 3.6
+
+- Replace the previous public story provider with [Insnoop](https://insnoop.com/). Match the individual story and retry an incomplete listing once. See the [privacy controls](android/README.md#instagram-stories).
+- Show image or MP4 on the share sheet. Prefer a video over its cover and combine a photo with a separate playable soundtrack when available. Restore library updates after sharing back to VidFetch.
+- Checked a JPEG and an MP4 with AAC audio on Android. Run `python -B tools/test_public_story.py` for offline selection tests and `python -B tools/test_story_movie.py` with desktop FFmpeg and FFprobe for the synthetic soundtrack check. Live Instagram music stickers remain unverified.
+- [Distribution review](compliance/3.6.md) with continuing native source gaps.
+
 # VidFetch 3.5
 
 - Resolve individual public Instagram stories inside the share sheet with exact ID matching and an optional external lookup. No sign-in prompts or embedded browser in the story share flow. See the [privacy controls](android/README.md#instagram-stories).

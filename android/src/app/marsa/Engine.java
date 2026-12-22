@@ -156,7 +156,9 @@ final class Engine {
         return s.equals("null")?t(R.string.could_not_complete_this_action):s.substring(0,Math.min(s.length(),220));
     }
     static HttpURLConnection open(String url,Run r,long start,String tag)throws Exception{
+        boolean publicRelay=Instagram.relay(url);
         for(int i=0;i<9;i++){
+            if(publicRelay&&!Instagram.relay(url)&&!Instagram.cdn(url))throw new IOException(t(R.string.invalid_link));
             r.check();if(!valid(url))throw new IOException(t(R.string.invalid_link));
             HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();r.http=h;
             h.setConnectTimeout(13000);h.setReadTimeout(20000);h.setInstanceFollowRedirects(false);
@@ -178,6 +180,8 @@ final class Engine {
     }
     static class Info {
         String title,host,thumb="",source=""; double duration;
+        String storyAudio="";
+        boolean requireAudio,missingAudio;
         final Map<String,String> covers=new HashMap<>();
         boolean batch;
         List<Option> options=new ArrayList<>();

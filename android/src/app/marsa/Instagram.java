@@ -60,6 +60,13 @@ final class Instagram {
         Uri uri=Uri.parse(u);String h=uri.getHost();
         return "https".equals(uri.getScheme())&&h!=null&&(h.endsWith(".cdninstagram.com")||h.endsWith(".fbcdn.net")||h.endsWith(".instagram.com"));
     }
+    static boolean relay(String value){
+        if(value==null||!value.startsWith("https://")||!valid(value))return false;
+        Uri uri=Uri.parse(value);
+        return uri.getPort()==-1&&uri.getUserInfo()==null&&uri.getHost()!=null
+            &&uri.getHost().matches("p(?:-[a-z0-9]+)?\\.insnoop\\.com");
+    }
+    static boolean file(String url){return cdn(url)||relay(url);}
     static String best(JSONArray list){
         String url="";long score=-1;
         if(list!=null)for(int i=0;i<list.length();i++){
@@ -82,8 +89,13 @@ final class Instagram {
         return choice;
     }
     static void add(Info a,String u,boolean video){
-        if(!cdn(u)||u.contains("t51.2885-19")||u.contains("t51.82787-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
+        if(!file(u)||u.contains("t51.2885-19")||u.contains("t51.82787-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
         a.more.put(u,(video?t(R.string.video):t(R.string.image))+"  "+(a.more.size()+1));a.batch=true;
+    }
+    static boolean hasMusic(JSONObject o){
+        JSONArray stickers=o.optJSONArray("story_music_stickers");
+        JSONObject metadata=o.optJSONObject("music_metadata");
+        return stickers!=null&&stickers.length()>0||metadata!=null&&metadata.length()>0;
     }
     static void item(Info a,JSONObject o){item(a,o,0);}
     static void item(Info a,JSONObject o,int level){
@@ -101,11 +113,12 @@ final class Instagram {
         String video=best(o.optJSONArray("video_versions"));
         if(video.isEmpty())video=best(o.optJSONArray("video_resources"));
         if(video.isEmpty())video=o.optString("video_url","");
-        if(cdn(video)){
+        if(file(video)){
             add(a,video,true);
             JSONObject pics=o.optJSONObject("image_versions2");
             String preview=pics==null?o.optString("display_url",""):thumbnail(pics.optJSONArray("candidates"));
-            if(cdn(preview))a.covers.put(video,preview);
+            if(file(preview))a.covers.put(video,preview);
+            if(a.source.contains("/stories/"))a.requireAudio=o.optBoolean("has_audio")||hasMusic(o);
             return;
         }
         if(o.optBoolean("is_video")||o.optInt("media_type")==2||o.has("video_dash_manifest")&&!o.isNull("video_dash_manifest"))return;
@@ -113,6 +126,17 @@ final class Instagram {
         JSONArray sizes=images!=null?images.optJSONArray("candidates"):o.optJSONArray("display_resources");
         String image=best(sizes);
         if(image.isEmpty())image=o.optString("display_url","");
+        if(a.source.contains("/stories/")){
+            String audio=o.optString("audio_url","");
+            if(file(image)&&file(audio)){
+                a.storyAudio=audio;a.requireAudio=true;
+                add(a,image,true);a.covers.put(image,image);
+                return;
+            }
+            if(hasMusic(o)||o.optBoolean("has_audio")||!audio.isEmpty()&&!"null".equals(audio)){
+                a.missingAudio=true;return;
+            }
+        }
         add(a,image,false);
         String small=thumbnail(sizes);
         if(cdn(small))a.covers.put(image,small);
@@ -155,20 +179,21 @@ final class Instagram {
     }
     static Info resolve(android.content.Context c,Run run,String target)throws Exception{
         boolean story=target.contains("/stories/");
-        Info page=null;
+        Info page=null;int storyError=R.string.story_lookup_failed;
         if(story){
             try{page=read(target,run);}catch(Exception ignored){run.check();}
             if(page!=null){page.source=target;return page;}
             if(Transfers.prefs(c).getBoolean("storyProvider",true)){
                 try{
-                    JSONObject result=new JSONObject(exec(c,run,c.getCacheDir(),false,43,"public-story",target));
+                    JSONObject result=new JSONObject(exec(c,run,c.getCacheDir(),false,26,"public-story",target));
+                    if("missing_audio".equals(result.optString("state")))throw new StoryUnavailable(R.string.story_no_sound);
                     if("private".equals(result.optString("state")))throw new StoryUnavailable(R.string.story_private);
                     if(Uri.parse(target).getLastPathSegment().equals(result.optString("pk"))){
                         Info found=new Info(target);found.title="Instagram Story "+result.getString("pk");
                         found.source=target;item(found,result);
                         if(found.more.size()==1)return found;
                     }
-                    if("unavailable".equals(result.optString("state")))throw new StoryUnavailable(R.string.story_missing);
+                    if("unavailable".equals(result.optString("state")))storyError=R.string.story_missing;
                 }catch(StoryUnavailable e){throw e;}catch(Exception ignored){run.check();}
             }
         }
@@ -183,13 +208,14 @@ final class Instagram {
             Info media=new Info(target);media.source=target;
             media.title=(story?"Story ":"Instagram ")+Uri.parse(target).getLastPathSegment();
             item(media,product);
+            if(media.missingAudio)storyError=R.string.story_no_sound;
             if(!media.more.isEmpty()){
                 if(!story&&media.more.size()==1&&media.more.values().iterator().next().startsWith(t(R.string.video)))return null;
                 return media;
             }
         }catch(Exception ignored){run.check();}
         if(story)throw new StoryUnavailable(Transfers.prefs(c).getBoolean("storyProvider",true)?
-            R.string.story_lookup_failed:R.string.story_disabled);
+            storyError:R.string.story_disabled);
         if(page!=null){page.source=target;return page;}
         throw new IOException(t(R.string.the_public_page_did_not_provide));
     }

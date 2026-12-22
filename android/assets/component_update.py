@@ -52,7 +52,7 @@ def fetch(url, origin, limit):
     # Always use the certificate store bundled with the APK for update traffic.
     tls = ssl.create_default_context(cafile=os.environ["SSL_CERT_FILE"])
     client = build_opener(NoRedirect(), HTTPSHandler(context=tls))
-    with client.open(Request(url, headers={"User-Agent": "VidFetch/3.5"}), timeout=20) as response:
+    with client.open(Request(url, headers={"User-Agent": "VidFetch/3.6"}), timeout=20) as response:
         require(response.status == 200)
         data = response.read(limit + 1)
         require(0 < len(data) <= limit)

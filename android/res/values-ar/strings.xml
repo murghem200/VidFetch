@@ -308,8 +308,8 @@
     <string name="story_lookup_failed">تعذّر جلب ملف عام لهذه القصة. حاول لاحقًا.</string>
     <string name="story_disabled">لم يوفّر إنستغرام ملفًا عامًا. يمكنك تفعيل البحث الخارجي عن القصص في الإعدادات.</string>
     <string name="story_switch">البحث الخارجي عن القصص العامة</string>
-    <string name="story_privacy">عند تعذّر جلب الملف من إنستغرام، يتلقى StoryNavigation اسم الحساب وقد يستخدم معرّفه العام، ويظهر له عنوان شبكتك. لا نرسل بيانات دخول أو رابط المشاركة.</string>
-    <string name="story_short_notice">بحث عام عبر StoryNavigation · يمكنك إيقافه من الإعدادات</string>
+    <string name="story_privacy">عند تعذّر جلب الملف من إنستغرام، يتلقى Insnoop اسم الحساب وقد يستخدم معرّفه العام، ويظهر له عنوان شبكتك. لا نرسل بيانات دخول أو رابط المشاركة.</string>
+    <string name="story_short_notice">بحث عام عبر Insnoop · يمكنك إيقافه من الإعدادات</string>
     <string name="updates">التحديثات</string>
     <string name="app_checks">إشعاري بإصدارات VidFetch الجديدة</string>
     <string name="module_checks">تحديث مكوّنات التنزيل تلقائيًا</string>
@@ -327,4 +327,5 @@
     <string name="restore_modules">استعادة المكوّنات المرفقة وإيقاف تحديثها التلقائي</string>
     <string name="restored">تمت استعادة المكوّنات المرفقة</string>
     <string name="no_app_update">لم يظهر إصدار أحدث من VidFetch في آخر فحص.</string>
+    <string name="story_no_sound">للقصة مسار صوت لم نتمكن من جلبه. لم تُحفظ نسخة صامتة.</string>
 </resources>
