@@ -1,4 +1,6 @@
 package app.marsa;
+
+import static app.marsa.Lang.t;
 import android.app.*;
 import android.graphics.*;
 import android.net.*;
@@ -51,8 +53,8 @@ final class Browser {
         pane=a.box(false);pane.setBackgroundColor(a.bg);pane.setVisibility(View.GONE);
         a.outer.addView(pane,0,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout top=a.box(true);a.pad(top,5,4);a.add(pane,top,-1,-2,0);
-        top.addView(a.icon(R.drawable.ic_close,"إغلاق المتصفح",()->a.page(0)));
-        address=a.field("ابحث أو أدخل عنوانًا","");address.setSelectAllOnFocus(true);address.setSingleLine(true);
+        top.addView(a.icon(R.drawable.ic_close,t(R.string.close_browser),()->a.page(0)));
+        address=a.field(t(R.string.search_or_enter_an_address),"");address.setSelectAllOnFocus(true);address.setSingleLine(true);
         address.setTextDirection(View.TEXT_DIRECTION_LTR);address.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);address.setTextSize(13);a.pad(address,11,6);address.setMinHeight(a.dp(42));
@@ -62,15 +64,15 @@ final class Browser {
         window=new FrameLayout(a);pane.addView(window,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout tools=a.box(false);a.pad(tools,6,5);LinearLayout controls=a.box(true);controls.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         a.add(pane,tools,-1,-2,0);a.add(tools,controls,-1,-2,0);
-        a.fill(controls,a.icon(R.drawable.ic_back,"السابق",this::back));
-        a.fill(controls,a.icon(R.drawable.ic_next,"التالي",()->{if(web.canGoForward())web.goForward();}));
-        a.fill(controls,a.icon(R.drawable.ic_reload,"تحديث",()->web.reload()));
+        a.fill(controls,a.icon(R.drawable.ic_back,t(R.string.back),this::back));
+        a.fill(controls,a.icon(R.drawable.ic_next,t(R.string.forward),()->{if(web.canGoForward())web.goForward();}));
+        a.fill(controls,a.icon(R.drawable.ic_reload,t(R.string.reload),()->web.reload()));
         tabs=a.btn("1",a.tint,a.accent,this::tabList);a.pad(tabs,3,2);tabs.setMinHeight(a.dp(36));a.fill(controls,tabs);
-        a.fill(controls,a.icon(R.drawable.ic_bookmark,"حفظ الصفحة",()->{
+        a.fill(controls,a.icon(R.drawable.ic_bookmark,t(R.string.bookmark_page),()->{
             String url=web.getUrl();if(!valid(url))return;
-            a.settings.edit().putString("fav:"+url,web.getTitle()==null?url:web.getTitle()).apply();a.toast("حُفظت الصفحة في المفضلة");
+            a.settings.edit().putString("fav:"+url,web.getTitle()==null?url:web.getTitle()).apply();a.toast(t(R.string.page_bookmarked));
         }));
-        a.fill(controls,a.icon(R.drawable.ic_save,"تنزيل من الصفحة",()->{if(valid(web.getUrl()))pageMedia();else a.toast("افتح رابطًا أولًا");},true));
+        a.fill(controls,a.icon(R.drawable.ic_save,t(R.string.download_from_page),()->{if(valid(web.getUrl()))pageMedia();else a.toast(t(R.string.open_a_link_first));},true));
     }
     void pageMedia(){
         WebView view=web;String url=view.getUrl();
@@ -91,20 +93,20 @@ final class Browser {
         s=s.trim();if(s.isEmpty())return;
         if(!s.matches("(?i)^https?://.*")&&s.matches("(?i)^[\\w.-]+\\.[a-z]{2,}(:\\d+)?([/?#].*)?$"))s="https://"+s;
         if(!valid(s)){
-            if(s.contains("://")||s.startsWith("javascript:")||s.startsWith("data:")){a.toast("العنوان غير صالح");return;}
+            if(s.contains("://")||s.startsWith("javascript:")||s.startsWith("data:")){a.toast(t(R.string.invalid_address));return;}
             s="https://duckduckgo.com/?q="+Uri.encode(s);
         }
         a.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(),0);address.clearFocus();web.requestFocus();web.loadUrl(s);
     }
     void privacy(){
-        LinearLayout p=a.sheet("حماية التصفّح");
-        a.add(p,a.text("الطلبات المحجوبة في هذه الصفحة  ·  "+counts.get(web).get(),16,a.ink,true),-1,-2,14);
-        a.add(p,a.text("يحجب المتصفح طلبات نطاقات الإعلان والتتبّع ويخفي بعض مساحات الإعلانات. قد تبقى إعلانات من الموقع نفسه أو داخل الفيديو.",14,a.muted,false),-1,-2,9);
-        a.add(p,a.btn(block?"إيقاف الحجب وإعادة التحميل":"تشغيل الحجب وإعادة التحميل",a.tint,a.accent,()->{
+        LinearLayout p=a.sheet(t(R.string.browser_protection));
+        a.add(p,a.text(t(R.string.requests_blocked_on_this_page)+counts.get(web).get(),16,a.ink,true),-1,-2,14);
+        a.add(p,a.text(t(R.string.the_browser_blocks_known_ad_and),14,a.muted,false),-1,-2,9);
+        a.add(p,a.btn(block?t(R.string.disable_blocking_and_reload):t(R.string.enable_blocking_and_reload),a.tint,a.accent,()->{
             block=!block;a.settings.edit().putBoolean("block",block).apply();a.modal.dismiss();web.reload();
         }),-1,-2,12);
-        a.add(p,a.btn("مسح بيانات التصفّح",a.paper,a.ink,()->{
-            new AlertDialog.Builder(a).setMessage("مسح ملفات الارتباط وبيانات المواقع وإغلاق علامات التبويب؟").setNegativeButton("إلغاء",null).setPositiveButton("مسح",(d,w)->{
+        a.add(p,a.btn(t(R.string.clear_browsing_data),a.paper,a.ink,()->{
+            new AlertDialog.Builder(a).setMessage(t(R.string.clear_cookies_and_site_data_and)).setNegativeButton(t(R.string.cancel),null).setPositiveButton(t(R.string.clear),(d,w)->{
                 web.clearCache(true);CookieManager.getInstance().removeAllCookies(null);WebStorage.getInstance().deleteAllData();
                 a.modal.dismiss();a.page(0);destroy();a.browser=null;
             }).show();
@@ -116,15 +118,15 @@ final class Browser {
         ((ViewGroup)video.getParent()).removeView(video);video=null;videoEnd.onCustomViewHidden();
     }
     void tabList(){
-        LinearLayout p=a.sheet("علامات التبويب");
-        a.add(p,a.btn("علامة تبويب جديدة",a.tint,a.accent,()->{
-            if(pages.size()>=8){a.toast("أغلق إحدى علامات التبويب أولًا");return;}
+        LinearLayout p=a.sheet(t(R.string.tabs));
+        a.add(p,a.btn(t(R.string.new_tab),a.tint,a.accent,()->{
+            if(pages.size()>=8){a.toast(t(R.string.close_a_tab_first));return;}
             a.modal.dismiss();create();show(null);
         }),-1,-2,10);
         for(WebView v:pages){
             LinearLayout row=a.box(true);a.add(p,row,-1,-2,8);
-            TextView t=a.btn(v.getTitle()==null?"صفحة جديدة":v.getTitle(),web==v?a.tint:a.paper,a.ink,()->{a.modal.dismiss();switchTo(v);});
-            t.setMaxLines(2);a.fill(row,t);row.addView(a.icon(R.drawable.ic_close,"إغلاق علامة التبويب",()->{
+            TextView t=a.btn(v.getTitle()==null?t(R.string.new_page):v.getTitle(),web==v?a.tint:a.paper,a.ink,()->{a.modal.dismiss();switchTo(v);});
+            t.setMaxLines(2);a.fill(row,t);row.addView(a.icon(R.drawable.ic_close,t(R.string.close_tab),()->{
                 a.modal.dismiss();pages.remove(v);counts.remove(v);window.removeView(v);v.destroy();
                 if(pages.isEmpty()){web=null;a.page(0);}else switchTo(v==web?pages.get(pages.size()-1):web);
             }));
@@ -165,7 +167,7 @@ final class Browser {
             public void onPageFinished(WebView w,String url){
                 if(block)w.evaluateJavascript("(()=>{let t=document.createElement('style'); t.textContent='ins.adsbygoogle,iframe[src*=\"doubleclick.net\"],[id^=\"div-gpt-ad\"],[id^=\"google_ads_iframe\"],.ad-banner,.ad-container,.advertisement,ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytd-ad-slot-renderer,ytm-ad-slot-renderer{display:none!important}'; document.head?.append(t)})()",null);
             }
-            public void onReceivedError(WebView w,WebResourceRequest req,WebResourceError err){if(w==web&&req.isForMainFrame())a.toast("تعذّر فتح الصفحة. تحقّق من الاتصال.");}
+            public void onReceivedError(WebView w,WebResourceRequest req,WebResourceError err){if(w==web&&req.isForMainFrame())a.toast(t(R.string.could_not_open_the_page_check));}
             public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail){
                 pages.remove(view);window.removeView(view);counts.remove(view);view.destroy();
                 if(web==view){web=null;if(pages.isEmpty())a.page(0);else switchTo(pages.get(0));}
@@ -180,9 +182,9 @@ final class Browser {
         v.setDownloadListener((url,ua,disposition,mime,size)->{if(valid(url)&&v==web)a.analyze(url,0);});
         v.setOnLongClickListener(view->{
             WebView.HitTestResult hit=v.getHitTestResult();if(hit==null||!valid(hit.getExtra()))return false;
-            String u=hit.getExtra();LinearLayout p=a.sheet("الرابط");
-            a.add(p,a.btn("عرض خيارات التنزيل",a.tint,a.accent,()->a.analyze(u,0)),-1,-2,8);
-            a.add(p,a.btn("فتح في علامة تبويب جديدة",a.paper,a.ink,()->{if(pages.size()<8){a.modal.dismiss();create();go(u);}else a.toast("بلغت حدّ التبويبات");}),-1,-2,8);
+            String u=hit.getExtra();LinearLayout p=a.sheet(t(R.string.link));
+            a.add(p,a.btn(t(R.string.show_download_options),a.tint,a.accent,()->a.analyze(u,0)),-1,-2,8);
+            a.add(p,a.btn(t(R.string.open_in_new_tab),a.paper,a.ink,()->{if(pages.size()<8){a.modal.dismiss();create();go(u);}else a.toast(t(R.string.tab_limit_reached));}),-1,-2,8);
             return true;
         });
         pages.add(v);window.addView(v,new FrameLayout.LayoutParams(-1,-1));switchTo(v);

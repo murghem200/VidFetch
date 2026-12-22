@@ -1,0 +1,306 @@
+<resources>
+    <string name="close_browser" formatted="false">"Close browser"</string>
+    <string name="search_or_enter_an_address" formatted="false">"Search or enter an address"</string>
+    <string name="back" formatted="false">"Back"</string>
+    <string name="forward" formatted="false">"Forward"</string>
+    <string name="reload" formatted="false">"Reload"</string>
+    <string name="bookmark_page" formatted="false">"Bookmark page"</string>
+    <string name="page_bookmarked" formatted="false">"Page bookmarked"</string>
+    <string name="download_from_page" formatted="false">"Download from page"</string>
+    <string name="open_a_link_first" formatted="false">"Open a link first"</string>
+    <string name="invalid_address" formatted="false">"Invalid address"</string>
+    <string name="browser_protection" formatted="false">"Browser protection"</string>
+    <string name="requests_blocked_on_this_page" formatted="false">"Requests blocked on this page  ·  "</string>
+    <string name="the_browser_blocks_known_ad_and" formatted="false">"The browser blocks known ad and tracking domains and hides some ad placements. Ads served by the site or embedded in videos may still appear."</string>
+    <string name="disable_blocking_and_reload" formatted="false">"Disable blocking and reload"</string>
+    <string name="enable_blocking_and_reload" formatted="false">"Enable blocking and reload"</string>
+    <string name="clear_browsing_data" formatted="false">"Clear browsing data"</string>
+    <string name="clear_cookies_and_site_data_and" formatted="false">"Clear cookies and site data and close all tabs?"</string>
+    <string name="cancel" formatted="false">"Cancel"</string>
+    <string name="clear" formatted="false">"Clear"</string>
+    <string name="tabs" formatted="false">"Tabs"</string>
+    <string name="new_tab" formatted="false">"New tab"</string>
+    <string name="close_a_tab_first" formatted="false">"Close a tab first"</string>
+    <string name="new_page" formatted="false">"New page"</string>
+    <string name="close_tab" formatted="false">"Close tab"</string>
+    <string name="could_not_open_the_page_check" formatted="false">"Could not open the page. Check your connection."</string>
+    <string name="link" formatted="false">"Link"</string>
+    <string name="show_download_options" formatted="false">"Show download options"</string>
+    <string name="open_in_new_tab" formatted="false">"Open in new tab"</string>
+    <string name="tab_limit_reached" formatted="false">"Tab limit reached"</string>
+    <string name="task_stopped" formatted="false">"Task stopped"</string>
+    <string name="image" formatted="false">"Image"</string>
+    <string name="video" formatted="false">"Video"</string>
+    <string name="audio" formatted="false">"Audio"</string>
+    <string name="action_file" formatted="false">"File"</string>
+    <string name="too_much_data_select_a_single" formatted="false">"Too much data. Select a single link."</string>
+    <string name="downloading" formatted="false">"Downloading"</string>
+    <string name="preparing_file" formatted="false">"Preparing file"</string>
+    <string name="connection_timed_out" formatted="false">"Connection timed out"</string>
+    <string name="no_image_links_found_open_the" formatted="false">"No image links found. Open the post and try again."</string>
+    <string name="this_site_requires_sign_in_or" formatted="false">"This site requires sign-in or verification."</string>
+    <string name="the_site_blocked_this_video_on" formatted="false">"The site blocked this video on your current network."</string>
+    <string name="video_unavailable_at_this_link" formatted="false">"Video unavailable at this link."</string>
+    <string name="this_content_is_protected_and_cannot" formatted="false">"This content is protected and cannot be downloaded."</string>
+    <string name="no_available_media_found_on_this" formatted="false">"No available media found on this page."</string>
+    <string name="could_not_reach_the_site_check" formatted="false">"Could not reach the site. Check your connection and the link."</string>
+    <string name="the_site_refused_the_request_try" formatted="false">"The site refused the request. Try a recent public link."</string>
+    <string name="the_server_closed_the_connection_try" formatted="false">"The server closed the connection. Try again."</string>
+    <string name="connection_timed_out_try_the_original" formatted="false">"Connection timed out. Try the original format if available."</string>
+    <string name="not_enough_storage" formatted="false">"Not enough storage."</string>
+    <string name="could_not_complete_this_action" formatted="false">"Could not complete this action"</string>
+    <string name="invalid_link" formatted="false">"Invalid link"</string>
+    <string name="too_many_redirects" formatted="false">"Too many redirects"</string>
+    <string name="audio_alt" formatted="false">"Audio  ·  "</string>
+    <string name="convert_from_available_source" formatted="false">"Convert from available source"</string>
+    <string name="original_file" formatted="false">"Original file  "</string>
+    <string name="video_audio" formatted="false">"Video|Audio"</string>
+    <string name="image_jpg" formatted="false">"Image  ·  JPG"</string>
+    <string name="quality_92_quality" formatted="false">"92% quality"</string>
+    <string name="quality_75_quality" formatted="false">"75% quality"</string>
+    <string name="image_png" formatted="false">"Image  ·  PNG"</string>
+    <string name="no_added_lossy_compression" formatted="false">"No added lossy compression"</string>
+    <string name="original" formatted="false">"Original"</string>
+    <string name="merge_audio" formatted="false">"Merge audio"</string>
+    <string name="from_source" formatted="false">"From source"</string>
+    <string name="video_best_quality" formatted="false">"Video  ·  Best quality"</string>
+    <string name="choose_format_automatically" formatted="false">"Choose format automatically"</string>
+    <string name="cover_image" formatted="false">"Cover image"</string>
+    <string name="search_results" formatted="false">"Search results"</string>
+    <string name="playlist_items" formatted="false">"Playlist items"</string>
+    <string name="no_results_available" formatted="false">"No results available"</string>
+    <string name="format_unavailable_select_other_formats_for" formatted="false">"Format unavailable. Select “Other formats” for this item."</string>
+    <string name="could_not_access_the_story_it" formatted="false">"Could not access the story. It may require sign-in or have expired."</string>
+    <string name="the_public_page_did_not_provide" formatted="false">"The public page did not provide any post media."</string>
+    <string name="select_media" formatted="false">"Select media"</string>
+    <string name="open_the_requested_link_first_use" formatted="false">"Open the requested link first. Use the button beside this one to reopen it."</string>
+    <string name="no_downloadable_media_found_wait_for" formatted="false">"No downloadable media found. Wait for the page to load or check the link."</string>
+    <string name="open_story" formatted="false">"Open story"</string>
+    <string name="open_post" formatted="false">"Open post"</string>
+    <string name="sign_in_to_instagram" formatted="false">"Sign in to Instagram"</string>
+    <string name="completed" formatted="false">"Completed"</string>
+    <string name="no_link_found_in_shared_text" formatted="false">"No link found in shared text"</string>
+    <string name="shared_links" formatted="false">"Shared links"</string>
+    <string name="downloads" formatted="false">"Downloads"</string>
+    <string name="explore" formatted="false">"Explore"</string>
+    <string name="settings" formatted="false">"Settings"</string>
+    <string name="bookmarks" formatted="false">"Bookmarks"</string>
+    <string name="switch_theme" formatted="false">"Switch theme"</string>
+    <string name="home" formatted="false">"Home"</string>
+    <string name="browser" formatted="false">"Browser"</string>
+    <string name="library" formatted="false">"Library"</string>
+    <string name="files" formatted="false">"Files"</string>
+    <string name="history" formatted="false">"History"</string>
+    <string name="select" formatted="false">"Select"</string>
+    <string name="all" formatted="false">"All"</string>
+    <string name="active" formatted="false">"Active"</string>
+    <string name="search_by_name_site_or_format" formatted="false">"Search by name, site or format"</string>
+    <string name="search_downloads" formatted="false">"Search downloads"</string>
+    <string name="link_or_youtube_search" formatted="false">"Link or YouTube search"</string>
+    <string name="paste" formatted="false">"Paste"</string>
+    <string name="clipboard_is_empty" formatted="false">"Clipboard is empty"</string>
+    <string name="download_options" formatted="false">"Download options"</string>
+    <string name="open_link_in_browser" formatted="false">"Open link in browser"</string>
+    <string name="playlist" formatted="false">"Playlist"</string>
+    <string name="recent_downloads" formatted="false">"Recent downloads"</string>
+    <string name="see_all" formatted="false">"See all"</string>
+    <string name="search_for_a_video" formatted="false">"Search for a video"</string>
+    <string name="your_interests" formatted="false">"Your interests"</string>
+    <string name="topics_to_explore" formatted="false">"Topics to explore"</string>
+    <string name="science_and_space" formatted="false">"Science and space"</string>
+    <string name="nature_documentaries" formatted="false">"Nature documentaries"</string>
+    <string name="technology" formatted="false">"Technology"</string>
+    <string name="relaxing_music" formatted="false">"Relaxing music"</string>
+    <string name="travel" formatted="false">"Travel"</string>
+    <string name="short_films" formatted="false">"Short films"</string>
+    <string name="sports" formatted="false">"Sports"</string>
+    <string name="photography_and_art" formatted="false">"Photography and art"</string>
+    <string name="choose_a_topic_to_search_youtube" formatted="false">"Choose a topic to search YouTube. You can save your last topic locally in Settings."</string>
+    <string name="open_in_browser" formatted="false">"Open in browser"</string>
+    <string name="download_preferences" formatted="false">"Download preferences"</string>
+    <string name="download_over_wi_fi_only" formatted="false">"Download over Wi-Fi only"</string>
+    <string name="the_connection_is_checked_when_each" formatted="false">"The connection is checked when each download starts. Link previews and searches can still use mobile data."</string>
+    <string name="notification_settings" formatted="false">"Notification settings"</string>
+    <string name="open_notification_settings_on_your_device" formatted="false">"Open notification settings on your device"</string>
+    <string name="remember_last_search_in_explore" formatted="false">"Remember last search in Explore"</string>
+    <string name="suggestions_from_recent_searches" formatted="false">"Suggestions from recent searches"</string>
+    <string name="vidfetch_stores_up_to_36_results" formatted="false">"VidFetch stores up to 36 results on this device for Explore. Turning this off removes the suggestions."</string>
+    <string name="ad_and_tracker_domain_blocking_is" formatted="false">"Ad and tracker domain blocking is on by default. Tap the browser shield to adjust it or clear browsing data. Sign-in sessions stay in the browser."</string>
+    <string name="save_location" formatted="false">"Save location"</string>
+    <string name="find_your_downloads_in_your_device" formatted="false">"Find your downloads in your device’s file manager."</string>
+    <string name="about_vidfetch" formatted="false">"About VidFetch"</string>
+    <string name="ad_free_downloader_downloads_and_links" formatted="false">"Ad-free downloader. Downloads and links stay on your device. Searches go to YouTube. Link previews contact source sites. Only save content you have permission to download."</string>
+    <string name="enter_a_link_or_search_term" formatted="false">"Enter a link or search term"</string>
+    <string name="paste_a_playlist_link" formatted="false">"Paste a playlist link"</string>
+    <string name="download_story" formatted="false">"Download story"</string>
+    <string name="download_post" formatted="false">"Download post"</string>
+    <string name="searching" formatted="false">"Searching"</string>
+    <string name="preparing_preview" formatted="false">"Preparing preview"</string>
+    <string name="view_story_on_instagram" formatted="false">"View story on Instagram"</string>
+    <string name="waiting_for_the_site_to_respond" formatted="false">"  ·  Waiting for the site to respond"</string>
+    <string name="could_not_show_options" formatted="false">"Could not show options"</string>
+    <string name="open_story_on_instagram" formatted="false">"Open story on Instagram"</string>
+    <string name="open_post_on_instagram" formatted="false">"Open post on Instagram"</string>
+    <string name="instagram_did_not_provide_a_direct" formatted="false">"Instagram did not provide a direct story link. Open it here and sign in on Instagram if prompted. Expired stories cannot be recovered."</string>
+    <string name="no_media_found_on_the_public" formatted="false">"No media found on the public page. Open the post here to select visible media."</string>
+    <string name="view_story_here" formatted="false">"View story here"</string>
+    <string name="view_post_here" formatted="false">"View post here"</string>
+    <string name="retry" formatted="false">"Retry"</string>
+    <string name="close" formatted="false">"Close"</string>
+    <string name="preview_unavailable" formatted="false">"Preview unavailable"</string>
+    <string name="download_media" formatted="false">"Download media"</string>
+    <string name="selected" formatted="false">"Selected  "</string>
+    <string name="deselect_all" formatted="false">"Deselect all"</string>
+    <string name="select_all" formatted="false">"Select all"</string>
+    <string name="download" formatted="false">"Download"</string>
+    <string name="download_selected" formatted="false">"Download selected  ·  "</string>
+    <string name="select_an_item" formatted="false">"Select an item"</string>
+    <string name="quality_and_format" formatted="false">"Quality and format"</string>
+    <string name="save_link" formatted="false">"Save link"</string>
+    <string name="link_saved" formatted="false">"Link saved"</string>
+    <string name="other_media" formatted="false">"Other media"</string>
+    <string name="batch_download" formatted="false">"Batch download  ·  "</string>
+    <string name="batch_download_alt" formatted="false">"Batch download"</string>
+    <string name="select_items_and_choose_a_format" formatted="false">"Select items and choose a format. If it is unavailable for an item, you can change it later in the library."</string>
+    <string name="best_quality_or_original_file" formatted="false">"Best quality or original file"</string>
+    <string name="mp4_up_to_720p_where_listed" formatted="false">"MP4 up to 720p where listed"</string>
+    <string name="mp3_at_192_kbps" formatted="false">"MP3 at 192 kbps"</string>
+    <string name="download_selected_alt" formatted="false">"Download selected"</string>
+    <string name="select_at_least_one_item" formatted="false">"Select at least one item"</string>
+    <string name="select_or_deselect_all" formatted="false">"Select or deselect all"</string>
+    <string name="start_download" formatted="false">"Start download"</string>
+    <string name="best_quality" formatted="false">"Best quality"</string>
+    <string name="other_sources_at_this_quality" formatted="false">"Other sources at this quality"</string>
+    <string name="download_alt" formatted="false">"Download "</string>
+    <string name="added_to_downloads" formatted="false">"Added to downloads  ·  "</string>
+    <string name="saved_links" formatted="false">"Saved links"</string>
+    <string name="remove" formatted="false">"Remove"</string>
+    <string name="tap_save_link_on_the_quality" formatted="false">"Tap “Save link” on the quality screen to find it here later."</string>
+    <string name="image_video" formatted="false">"Image|Video"</string>
+    <string name="file_options" formatted="false">"File options"</string>
+    <string name="selected_alt" formatted="false">"Selected"</string>
+    <string name="not_selected" formatted="false">"Not selected"</string>
+    <string name="done" formatted="false">"Done"</string>
+    <string name="remove_from_history" formatted="false">"Remove from history"</string>
+    <string name="move" formatted="false">"Move"</string>
+    <string name="share" formatted="false">"Share"</string>
+    <string name="action_delete" formatted="false">"Delete"</string>
+    <string name="share_files" formatted="false">"Share files"</string>
+    <string name="could_not_share" formatted="false">"Could not share"</string>
+    <string name="deleted" formatted="false">"Deleted"</string>
+    <string name="moved" formatted="false">"Moved"</string>
+    <string name="failed_to_complete" formatted="false">"   Failed to complete "</string>
+    <string name="move_to" formatted="false">"Move to  ·  "</string>
+    <string name="choose_a_folder_inside_download_or" formatted="false">"Choose a folder inside Download or enter a new folder name."</string>
+    <string name="folder_name" formatted="false">"Folder name"</string>
+    <string name="move_to_folder" formatted="false">"Move to folder"</string>
+    <string name="enter_one_valid_folder_name" formatted="false">"Enter one valid folder name"</string>
+    <string name="permanently_delete_from_device" formatted="false">"Permanently delete from device"</string>
+    <string name="files_selected" formatted="false">"Files selected  "</string>
+    <string name="ndownload_history_will_be_kept_if" formatted="false">"\nDownload history will be kept if available."</string>
+    <string name="remove_from_history_only" formatted="false">"Remove from history only?"</string>
+    <string name="items" formatted="false">"Items  "</string>
+    <string name="nfiles_will_remain_on_this_device" formatted="false">"\nFiles will remain on this device."</string>
+    <string name="in_library" formatted="false">"In library"</string>
+    <string name="missing_from_library" formatted="false">"Missing from library"</string>
+    <string name="imported" formatted="false">"Imported  "</string>
+    <string name="download_again" formatted="false">"Download again"</string>
+    <string name="history_is_empty" formatted="false">"History is empty"</string>
+    <string name="no_results" formatted="false">"No results"</string>
+    <string name="keep_forever" formatted="false">"Keep forever"</string>
+    <string name="after_one_day" formatted="false">"After one day"</string>
+    <string name="after_7_days" formatted="false">"After 7 days"</string>
+    <string name="after_30_days" formatted="false">"After 30 days"</string>
+    <string name="after_90_days" formatted="false">"After 90 days"</string>
+    <string name="after_one_year" formatted="false">"After one year"</string>
+    <string name="download_history" formatted="false">"Download history"</string>
+    <string name="keep_history" formatted="false">"Keep history"</string>
+    <string name="delete_automatically" formatted="false">"Delete automatically "</string>
+    <string name="older_entries_will_be_removed_now" formatted="false">"Older entries will be removed now. Files will stay on your device."</string>
+    <string name="enable" formatted="false">"Enable"</string>
+    <string name="time_starts_when_a_download_finishes" formatted="false">"Time starts when a download finishes. History is cleaned periodically and when the app opens. Files are kept."</string>
+    <string name="pause" formatted="false">"Pause"</string>
+    <string name="resume" formatted="false">"Resume"</string>
+    <string name="choose_another_format" formatted="false">"Choose another format"</string>
+    <string name="open" formatted="false">"Open"</string>
+    <string name="no_downloads_yet" formatted="false">"No downloads yet"</string>
+    <string name="share_a_link_from_any_app" formatted="false">"Share a link from any app and choose VidFetch to see available formats."</string>
+    <string name="try_a_different_search_or_file" formatted="false">"Try a different search or file type."</string>
+    <string name="share_link" formatted="false">"Share link"</string>
+    <string name="share_file" formatted="false">"Share file"</string>
+    <string name="open_with" formatted="false">"Open with"</string>
+    <string name="copy_link" formatted="false">"Copy link"</string>
+    <string name="other_formats" formatted="false">"Other formats"</string>
+    <string name="move_to_folder_alt" formatted="false">"Move to folder…"</string>
+    <string name="delete_file_from_device" formatted="false">"Delete file from device"</string>
+    <string name="cancel_and_delete_partial_file" formatted="false">"Cancel and delete partial file"</string>
+    <string name="could_not_delete_file" formatted="false">"Could not delete file"</string>
+    <string name="could_not_open_file" formatted="false">"Could not open file"</string>
+    <string name="lock_controls" formatted="false">"Lock controls"</string>
+    <string name="unlocked" formatted="false">"Unlocked"</string>
+    <string name="back_to_library" formatted="false">"Back to library"</string>
+    <string name="subtitles" formatted="false">"Subtitles"</string>
+    <string name="picture_in_picture" formatted="false">"Picture in picture"</string>
+    <string name="forward_10_seconds" formatted="false">"Forward 10 seconds"</string>
+    <string name="back_10_seconds" formatted="false">"Back 10 seconds"</string>
+    <string name="progress" formatted="false">"Progress"</string>
+    <string name="playback_speed" formatted="false">"Playback speed"</string>
+    <string name="action_repeat" formatted="false">"Repeat"</string>
+    <string name="repeat_on" formatted="false">"Repeat on"</string>
+    <string name="repeat_off" formatted="false">"Repeat off"</string>
+    <string name="aspect_ratio" formatted="false">"Aspect ratio"</string>
+    <string name="fit" formatted="false">"Fit"</string>
+    <string name="fill_screen" formatted="false">"Fill screen"</string>
+    <string name="stretch" formatted="false">"Stretch"</string>
+    <string name="rotate_screen" formatted="false">"Rotate screen"</string>
+    <string name="unlock" formatted="false">"Unlock"</string>
+    <string name="resume_from" formatted="false">"Resume from "</string>
+    <string name="play" formatted="false">"Play"</string>
+    <string name="could_not_open_picture_in_picture" formatted="false">"Could not open picture in picture"</string>
+    <string name="brightness" formatted="false">"Brightness  "</string>
+    <string name="player_volume" formatted="false">"Player volume  "</string>
+    <string name="subtitles_off" formatted="false">"Subtitles off"</string>
+    <string name="could_not_open_files" formatted="false">"Could not open files"</string>
+    <string name="subtitles_loaded" formatted="false">"Subtitles loaded"</string>
+    <string name="choose_a_utf_8_srt_file" formatted="false">"Choose a UTF-8 SRT file"</string>
+    <string name="could_not_play_media_try_another" formatted="false">"Could not play media. Try another player from the library."</string>
+    <string name="app_stopped_you_can_resume" formatted="false">"App stopped. You can resume."</string>
+    <string name="queued" formatted="false">"Queued"</string>
+    <string name="paused" formatted="false">"Paused"</string>
+    <string name="pausing" formatted="false">"Pausing"</string>
+    <string name="vidfetch_downloads" formatted="false">"VidFetch downloads"</string>
+    <string name="preparing_downloads" formatted="false">"Preparing downloads"</string>
+    <string name="connecting" formatted="false">"Connecting"</string>
+    <string name="connect_to_wi_fi_and_resume" formatted="false">"Connect to Wi-Fi and resume the download"</string>
+    <string name="analyzing_link" formatted="false">"Analyzing link"</string>
+    <string name="trying_another_source_at_the_same" formatted="false">"Trying another source at the same resolution"</string>
+    <string name="refreshing_media_link" formatted="false">"Refreshing media link"</string>
+    <string name="could_not_refresh_this_quality_analyze" formatted="false">"Could not refresh this quality. Analyze the link again."</string>
+    <string name="file_preparation_failed" formatted="false">"File preparation failed"</string>
+    <string name="converting" formatted="false">"Converting"</string>
+    <string name="image_too_large_to_convert_download" formatted="false">"Image too large to convert. Download the original."</string>
+    <string name="could_not_convert_image_download_the" formatted="false">"Could not convert image. Download the original."</string>
+    <string name="could_not_convert_image" formatted="false">"Could not convert image"</string>
+    <string name="empty_file" formatted="false">"Empty file"</string>
+    <string name="image_unreadable_reopen_the_post_to" formatted="false">"Image unreadable. Reopen the post to refresh the link."</string>
+    <string name="file_size_differs_from_the_selected" formatted="false">"File size differs from the selected TikTok format. Analyze the link again."</string>
+    <string name="the_site_returned_a_lower_resolution" formatted="false">"The site returned a lower resolution. Choose another format."</string>
+    <string name="file_shorter_than_advertised_try_again" formatted="false">"File shorter than advertised. Try again."</string>
+    <string name="saving" formatted="false">"Saving"</string>
+    <string name="the_site_returned_a_page_instead" formatted="false">"The site returned a page instead of a file"</string>
+    <string name="could_not_resume_file" formatted="false">"Could not resume file"</string>
+    <string name="connection_lost_before_the_download_finished" formatted="false">"Connection lost before the download finished"</string>
+    <string name="could_not_create_file" formatted="false">"Could not create file"</string>
+    <string name="could_not_publish_file" formatted="false">"Could not publish file"</string>
+    <string name="app_language" formatted="false">"App language"</string>
+    <string name="download_options_appear_when_the_requested" formatted="false">"Download options appear when the requested story is found. Instagram may record a view."</string>
+    <string name="sign_in_here_if_instagram_asks" formatted="false">"Sign in here if Instagram asks, then tap “Open story”."</string>
+    <string name="story_not_found_check_that_you" formatted="false">"Story not found. Check that you can still view it and reopen it."</string>
+    <string name="instagram_may_record_a_view_sign" formatted="false">"Instagram may record a view. Sign in here if Instagram asks."</string>
+    <string name="instagram_could_not_load_check_your" formatted="false">"Instagram could not load. Check your connection and try again."</string>
+    <string name="the_page_moved_to_another_story" formatted="false">"The page moved to another story. Reopen the requested one."</string>
+    <string name="checking_the_visible_story" formatted="false">"Checking the visible story"</string>
+    <string name="find_story" formatted="false">"Find story"</string>
+    <string name="no_direct_file_available_for_this" formatted="false">"No direct file available for this story."</string>
+    <string name="invalid_story_video">This file is not a playable story video. Reopen the story and try again.</string>
+</resources>

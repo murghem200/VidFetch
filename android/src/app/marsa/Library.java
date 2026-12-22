@@ -1,5 +1,7 @@
 package app.marsa;
 
+import static app.marsa.Lang.t;
+
 import android.content.*;
 import android.database.Cursor;
 import android.net.Uri;
@@ -48,7 +50,7 @@ final class Library {
     }
     static synchronized void finish(Context c,Job j){
         synchronized(Transfers.class){
-            j.status="done";j.note="اكتمل";j.percent=100;
+            j.status="done";j.note=t(R.string.completed);j.percent=100;
             entries.add(0,new Entry(j,System.currentTimeMillis()));save(c);
         }
     }

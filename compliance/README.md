@@ -2,7 +2,7 @@
 
 **Partial verification. The complete corresponding source for the native binaries has not been established.** This record accompanies the [public APK](https://github.com/murghem200/VidFetch/releases/tag/v3.1). It does not certify license compliance.
 
-الحزمة منشورة مع شيفرة التطبيق وفهرس المصادر والرخص المتاحة. لم تكتمل مطابقة مصادر المكتبات المترجمة وملفات بنائها. الروابط المرشحة أدناه تحتاج إلى تحقق إضافي.
+The published package includes application source and an index of available source and licenses. Candidate links below still need verification.
 
 ## Source and build access
 

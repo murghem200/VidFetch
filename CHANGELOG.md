@@ -1,3 +1,12 @@
+# VidFetch 3.4
+
+- Select Arabic or English under Settings. The selected layout direction follows the language.
+- Story links can include an owner suffix or a story_media_id query on a story profile path. The optional Instagram viewer checks the requested item as it loads and stops if the page moves to a different story.
+- The viewer looks for matching page metadata and makes a same-origin media request. For visible direct files without an embedded identifier, use Find story to confirm the current page. Blob-only playback does not qualify as a video file. The downloader checks story video dimensions and duration before saving.
+- No browser cookies are exported. Viewing a story may register a view. Instagram can require sign-in or decline a request. A live authenticated story download is still unverified.
+
+Run `node tools/test_story.js`, `python tools/test_languages.py` and, after dependency restoration, `python -B tools/test_instagram.py`. These use offline fixtures. See the [release review](compliance/3.4.md).
+
 # VidFetch 3.3
 
 ## Changes

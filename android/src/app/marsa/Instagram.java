@@ -1,5 +1,7 @@
 package app.marsa;
 
+import static app.marsa.Lang.t;
+
 import android.net.Uri;
 import org.json.*;
 import org.jsoup.Jsoup;
@@ -15,12 +17,17 @@ final class Instagram {
         return h!=null && (h.equalsIgnoreCase("instagram.com")||h.toLowerCase(Locale.ROOT).endsWith(".instagram.com"));
     }
     static String canonical(String url){
+        if(url==null)return null;
         Uri uri=Uri.parse(url);
-        if(!host(uri.getHost()))return null;
+        if(!valid(url)||!host(uri.getHost()))return null;
         List<String> path=uri.getPathSegments();
-        if(path.size()>=3&&path.get(0).equals("stories")&&path.get(1).matches("[a-zA-Z0-9._]{1,30}")
-                &&!path.get(1).equals("highlights")&&path.get(2).matches("[0-9]{6,25}"))
-            return "https://www.instagram.com/stories/"+path.get(1)+"/"+path.get(2)+"/";
+        if(path.size()>=2&&path.get(0).equals("stories")&&path.get(1).matches("[a-zA-Z0-9._]{1,30}")
+                &&!path.get(1).equalsIgnoreCase("highlights")){
+            String id=path.size()==3?path.get(2):path.size()==2?uri.getQueryParameter("story_media_id"):null;
+            if(id!=null&&id.matches("[0-9]{6,25}(_[0-9]{1,25})?"))
+                return "https://www.instagram.com/stories/"+path.get(1).toLowerCase(Locale.ROOT)+"/"+id.split("_")[0]+"/";
+            return null;
+        }
         int i=path.indexOf("p");
         if(i>=0&&i<=1&&path.size()==i+2&&path.get(i+1).matches("[a-zA-Z0-9_-]{3,64}"))
             return "https://www.instagram.com/p/"+path.get(i+1)+"/";
@@ -76,7 +83,7 @@ final class Instagram {
     }
     static void add(Info a,String u,boolean video){
         if(!cdn(u)||u.contains("t51.2885-19")||u.contains("profile_pic")||a.more.size()>=35||a.more.containsKey(u))return;
-        a.more.put(u,(video?"فيديو":"صورة")+"  "+(a.more.size()+1));a.batch=true;
+        a.more.put(u,(video?t(R.string.video):t(R.string.image))+"  "+(a.more.size()+1));a.batch=true;
     }
     static void item(Info a,JSONObject o){item(a,o,0);}
     static void item(Info a,JSONObject o,int level){
@@ -92,6 +99,7 @@ final class Instagram {
             return;
         }
         String video=best(o.optJSONArray("video_versions"));
+        if(video.isEmpty())video=best(o.optJSONArray("video_resources"));
         if(video.isEmpty())video=o.optString("video_url","");
         if(cdn(video)){
             add(a,video,true);
@@ -100,7 +108,7 @@ final class Instagram {
             if(cdn(preview))a.covers.put(video,preview);
             return;
         }
-        if(o.optBoolean("is_video")||o.optInt("media_type")==2)return;
+        if(o.optBoolean("is_video")||o.optInt("media_type")==2||o.has("video_dash_manifest")&&!o.isNull("video_dash_manifest"))return;
         JSONObject images=o.optJSONObject("image_versions2");
         JSONArray sizes=images!=null?images.optJSONArray("candidates"):o.optJSONArray("display_resources");
         String image=best(sizes);
@@ -113,7 +121,7 @@ final class Instagram {
         if(depth>36||--limit[0]<0||!a.more.isEmpty())return;
         if(value instanceof JSONObject){
             JSONObject o=(JSONObject)value;
-            if(story?id.equals(o.optString("pk"))||id.equals(o.optString("id").split("_")[0]):
+            if(story?id.equals(o.optString("pk").split("_",2)[0])||id.equals(o.optString("id").split("_",2)[0])||id.equals(o.optString("pk_id")):
                 albumMatches(o,id))item(a,o);
             Iterator<String> it=o.keys();
             while(it.hasNext()&&a.more.isEmpty()&&limit[0]>0)search(a,o.opt(it.next()),id,story,depth+1,limit);
@@ -160,7 +168,7 @@ final class Instagram {
             media.title=(story?"Story ":"Instagram ")+Uri.parse(target).getLastPathSegment();
             item(media,product);
             if(!media.more.isEmpty()){
-                if(!story&&media.more.size()==1&&media.more.values().iterator().next().startsWith("فيديو"))return null;
+                if(!story&&media.more.size()==1&&media.more.values().iterator().next().startsWith(t(R.string.video)))return null;
                 return media;
             }
         }catch(Exception ignored){run.check();}
@@ -168,17 +176,18 @@ final class Instagram {
             try{page=read(target,run);}catch(Exception ignored){run.check();}
         }
         if(page!=null){page.source=target;return page;}
-        throw new IOException(story?"تعذّر الوصول إلى القصة. قد تحتاج إلى تسجيل الدخول أو تكون قد انتهت.":"لم تظهر وسائط المنشور في الصفحة العامة.");
+        throw new IOException(story?t(R.string.could_not_access_the_story_it):t(R.string.the_public_page_did_not_provide));
     }
     static Info read(String url,Run run)throws Exception{
         HttpURLConnection h=open(url,run,0,"");
         try(InputStream in=h.getInputStream()){
             String target=h.getURL().toString();
             if(!host(h.getURL().getHost())||!type(h).contains("html"))return null;
+            if(url.contains("/stories/")&&!url.equals(canonical(target)))return null;
             ByteArrayOutputStream data=new ByteArrayOutputStream();
             byte[] buf=new byte[16384];int n;
             while(data.size()<6000000&&(n=in.read(buf))!=-1){run.check();data.write(buf,0,n);}
-            return parse(Jsoup.parse(data.toString("UTF-8"),target),target);
+            return parse(Jsoup.parse(data.toString("UTF-8"),target),url.contains("/stories/")?url:target);
         }finally{h.disconnect();run.http=null;}
     }
 }

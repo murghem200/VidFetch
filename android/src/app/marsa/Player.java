@@ -1,5 +1,7 @@
 package app.marsa;
 
+import static app.marsa.Lang.t;
+
 import android.app.*;
 import android.content.*;
 import android.content.pm.ActivityInfo;
@@ -69,8 +71,9 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
     void protect(boolean on){
         locked=on;show(true);
         for(int i=0;i<controls.getChildCount();i++){View child=controls.getChildAt(i);child.setVisibility((child==lock)==on?View.VISIBLE:View.GONE);}
-        hint(on?"قفل اللمس":"أُلغي القفل");
+        hint(on?t(R.string.lock_controls):t(R.string.unlocked));
     }
+    @Override protected void attachBaseContext(android.content.Context c){super.attachBaseContext(Lang.localized(c));}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         font=Typeface.createFromAsset(getAssets(),"SemiBold.ttf");
@@ -96,20 +99,20 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
             v.setPadding(left,Math.min(t,d(32)),right,Math.min(bot,d(28)));return in;
         });
         top=row();top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xc0000000,0x00000000}));
-        normal(top,icon(R.drawable.ic_back,"عودة",this::finish));
+        normal(top,icon(R.drawable.ic_back,t(R.string.back_to_library),this::finish));
         TextView name=text(title,14);name.setMaxLines(1);name.setEllipsize(TextUtils.TruncateAt.END);name.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);top.addView(name,new LinearLayout.LayoutParams(0,d(52),1));
         if(movie){
-            normal(top,icon(R.drawable.ic_subs,"الترجمة",this::subtitles));
-            if(getPackageManager().hasSystemFeature("android.software.picture_in_picture"))normal(top,icon(R.drawable.ic_pi,"نافذة عائمة",this::pip));
+            normal(top,icon(R.drawable.ic_subs,t(R.string.subtitles),this::subtitles));
+            if(getPackageManager().hasSystemFeature("android.software.picture_in_picture"))normal(top,icon(R.drawable.ic_pi,t(R.string.picture_in_picture),this::pip));
         }
         place(top,-1,d(56),Gravity.TOP);
         if(!image){
             LinearLayout center=row();
             for(int shift:new int[]{-10,0,10}){
                 if(shift==0){
-                    toggle=icon(R.drawable.ic_pause,"إيقاف مؤقت",()->play(!playing));toggle.setBackground(capsule(0xee8f1e40,40));toggle.setPadding(d(14),d(14),d(14),d(14));center.addView(toggle,d(61),d(61));
+                    toggle=icon(R.drawable.ic_pause,t(R.string.pause),()->play(!playing));toggle.setBackground(capsule(0xee8f1e40,40));toggle.setPadding(d(14),d(14),d(14),d(14));center.addView(toggle,d(61),d(61));
                 }else{
-                    TextView jump=text(shift>0?"+10":"−10",17);jump.setContentDescription(shift>0?"تقديم عشر ثوانٍ":"رجوع عشر ثوانٍ");
+                    TextView jump=text(shift>0?"+10":"−10",17);jump.setContentDescription(shift>0?t(R.string.forward_10_seconds):t(R.string.back_10_seconds));
                     jump.setBackground(capsule(0x93000000,30));jump.setOnClickListener(v->{if(ready)move(media.getCurrentPosition()+shift*1000);});
                     LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(d(48),d(48));l.setMargins(d(18),0,d(18),0);center.addView(jump,l);
                 }
@@ -118,7 +121,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
             bottom=row();bottom.setOrientation(LinearLayout.VERTICAL);bottom.setPadding(d(10),d(13),d(10),d(4));
             bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,new int[]{0xe8000000,0x00000000}));
             LinearLayout timeline=row();time=text("00:00",12);total=text("00:00",12);timeline.addView(time);
-            seek=new SeekBar(this);seek.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);seek.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));seek.setThumbTintList(android.content.res.ColorStateList.valueOf(GOLD));seek.setContentDescription("التقدم");
+            seek=new SeekBar(this);seek.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);seek.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));seek.setThumbTintList(android.content.res.ColorStateList.valueOf(GOLD));seek.setContentDescription(t(R.string.progress));
             timeline.addView(seek,new LinearLayout.LayoutParams(0,d(41),1));timeline.addView(total);
             seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
                 public void onProgressChanged(SeekBar b,int p,boolean user){if(user)time.setText(format(p));}
@@ -127,15 +130,15 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
             });
             bottom.addView(timeline,-1,-2);
             LinearLayout tools=row();
-            speed=text("1×",15);speed.setContentDescription("سرعة التشغيل");speed.setOnClickListener(v->speeds());tool(tools,speed);
-            repeat=icon(R.drawable.ic_repeat,"تكرار",()->{loop=!loop;if(ready)media.setLooping(loop);repeat.setColorFilter(loop?GOLD:-1);hint(loop?"التكرار مفعّل":"التكرار متوقف");});tool(tools,repeat);
-            tool(tools,icon(R.drawable.ic_lock,"قفل اللمس",()->protect(true)));
+            speed=text("1×",15);speed.setContentDescription(t(R.string.playback_speed));speed.setOnClickListener(v->speeds());tool(tools,speed);
+            repeat=icon(R.drawable.ic_repeat,t(R.string.action_repeat),()->{loop=!loop;if(ready)media.setLooping(loop);repeat.setColorFilter(loop?GOLD:-1);hint(loop?t(R.string.repeat_on):t(R.string.repeat_off));});tool(tools,repeat);
+            tool(tools,icon(R.drawable.ic_lock,t(R.string.lock_controls),()->protect(true)));
             if(movie){
-                tool(tools,icon(R.drawable.ic_fit,"أبعاد العرض",()->{fit=(fit+1)%3;zoom=1;px=py=0;transform();hint(new String[]{"ملاءمة","ملء الشاشة","تمديد"}[fit]);}));
-                tool(tools,icon(R.drawable.ic_rotate,"تدوير الشاشة",()->setRequestedOrientation(getResources().getConfiguration().orientation==2?ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT:ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)));
+                tool(tools,icon(R.drawable.ic_fit,t(R.string.aspect_ratio),()->{fit=(fit+1)%3;zoom=1;px=py=0;transform();hint(new String[]{t(R.string.fit),t(R.string.fill_screen),t(R.string.stretch)}[fit]);}));
+                tool(tools,icon(R.drawable.ic_rotate,t(R.string.rotate_screen),()->setRequestedOrientation(getResources().getConfiguration().orientation==2?ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT:ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)));
             }
             bottom.addView(tools,-1,-2);place(bottom,-1,-2,Gravity.BOTTOM);
-            lock=icon(R.drawable.ic_unlock,"فتح القفل",()->protect(false));lock.setBackground(capsule(0x99000000,22));place(lock,d(46),d(46),Gravity.CENTER_VERTICAL|Gravity.LEFT);lock.setVisibility(View.GONE);
+            lock=icon(R.drawable.ic_unlock,t(R.string.unlock),()->protect(false));lock.setBackground(capsule(0x99000000,22));place(lock,d(46),d(46),Gravity.CENTER_VERTICAL|Gravity.LEFT);lock.setVisibility(View.GONE);
         }
         hud=text("",16);hud.setBackground(capsule(0xc5201119,14));hud.setPadding(d(18),d(9),d(18),d(9));hud.setVisibility(View.GONE);
         FrameLayout.LayoutParams h=new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER);h.bottomMargin=d(85);root.addView(hud,h);
@@ -148,7 +151,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
             media.setOnPreparedListener(m->{
                 ready=true;width=m.getVideoWidth();height=m.getVideoHeight();transform();seek.setMax(m.getDuration());total.setText(format(m.getDuration()));
                 int saved=Transfers.prefs(this).getInt(key,0);
-                if(saved>2000&&saved<m.getDuration()-3000){move(saved);hint("متابعة من "+format(saved));}
+                if(saved>2000&&saved<m.getDuration()-3000){move(saved);hint(t(R.string.resume_from)+format(saved));}
                 play(playing);handler.post(tick);
             });
             media.setOnCompletionListener(m->{finished=true;play(false);show(true);remember();});
@@ -159,7 +162,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
         playing=yes;if(!ready)return;
         if(yes){if(finished)move(0);media.start();try{media.setPlaybackParams(media.getPlaybackParams().setSpeed(rate));}catch(Exception ignored){}}
         else if(media.isPlaying())media.pause();
-        root.setKeepScreenOn(yes);toggle.setImageResource(yes?R.drawable.ic_pause:R.drawable.ic_play);toggle.setContentDescription(yes?"إيقاف مؤقت":"تشغيل");awake();
+        root.setKeepScreenOn(yes);toggle.setImageResource(yes?R.drawable.ic_pause:R.drawable.ic_play);toggle.setContentDescription(yes?t(R.string.pause):t(R.string.play));awake();
     }
     void move(int pos){
         if(!ready)return;
@@ -168,7 +171,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
     }
     void speeds(){
         handler.removeCallbacks(fade);String[] options={"0.5×","0.75×","1×","1.25×","1.5×","1.75×","2×"};
-        new AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert).setTitle("سرعة التشغيل").setItems(options,(dlg,index)->{
+        new AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert).setTitle(t(R.string.playback_speed)).setItems(options,(dlg,index)->{
             rate=.5f+.25f*index;speed.setText(options[index]);if(playing)play(true);hint(options[index]);
         }).setOnDismissListener(dlg->awake()).show();
     }
@@ -177,7 +180,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
         try{PictureInPictureParams.Builder params=new PictureInPictureParams.Builder();
             if(width>0&&height>0&&width*2.39>height&&height*2.39>width)params.setAspectRatio(new android.util.Rational(width,height));
             enterPictureInPictureMode(params.build());
-        }catch(Exception e){hint("تعذّر فتح النافذة العائمة");}
+        }catch(Exception e){hint(t(R.string.could_not_open_picture_in_picture));}
     }
     void transform(){
         if(!movie||width<1||height<1||video.getWidth()<1)return;
@@ -217,7 +220,7 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
                     float fraction=Math.max(0,Math.min(1,initial+1.5f*y/v.getHeight()));
                     if(mode==2){WindowManager.LayoutParams attr=getWindow().getAttributes();attr.screenBrightness=Math.max(.025f,fraction);getWindow().setAttributes(attr);}
                     else{volume=fraction;media.setVolume(volume,volume);}
-                    hint((mode==2?"السطوع  ":"صوت المشغّل  ")+Math.round(fraction*100)+"%");
+                    hint((mode==2?t(R.string.brightness):t(R.string.player_volume))+Math.round(fraction*100)+"%");
                 }
                 if(mode==4){px=dx+x;py=dy-y;transform();}
             }else if(action==MotionEvent.ACTION_UP&&mode==1&&!scaled)move(target);
@@ -227,9 +230,9 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
     static class Cue{int start,end;String line;}
     int stamp(String s){String[] n=s.split("[:,.]");return Integer.parseInt(n[3])+1000*(Integer.parseInt(n[2])+60*(Integer.parseInt(n[1])+60*Integer.parseInt(n[0])));}
     void subtitles(){
-        if(!cues.isEmpty()){cues.clear();hint("توقفت الترجمة");return;}
+        if(!cues.isEmpty()){cues.clear();hint(t(R.string.subtitles_off));return;}
         Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-        try{startActivityForResult(pick,41);}catch(Exception ex){hint("تعذّر فتح الملفات");}
+        try{startActivityForResult(pick,41);}catch(Exception ex){hint(t(R.string.could_not_open_files));}
     }
     protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);if(req!=41||result!=RESULT_OK||data==null)return;
@@ -243,8 +246,8 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
                     else if(line.trim().isEmpty())c=null;else if(c!=null&&c.line.length()<900)c.line+=(c.line.isEmpty()?"":"\n")+line.replaceAll("<[^>]+>","");
                 }
                 if(list.isEmpty())throw new IOException();
-                runOnUiThread(()->{cues.clear();cues.addAll(list);hint("تم تحميل الترجمة");});
-            }catch(Exception e){runOnUiThread(()->hint("اختر ترجمة SRT بترميز UTF-8"));}
+                runOnUiThread(()->{cues.clear();cues.addAll(list);hint(t(R.string.subtitles_loaded));});
+            }catch(Exception e){runOnUiThread(()->hint(t(R.string.choose_a_utf_8_srt_file)));}
         }).start();
     }
     public void onSurfaceTextureAvailable(SurfaceTexture s,int w,int h){surface=new Surface(s);if(media!=null)media.setSurface(surface);transform();}
@@ -255,5 +258,5 @@ public class Player extends Activity implements TextureView.SurfaceTextureListen
     void remember(){if(ready)Transfers.prefs(this).edit().putInt(key,finished?0:media.getCurrentPosition()).apply();}
     protected void onStop(){remember();if(!isInPictureInPictureMode()&&!image)play(false);super.onStop();}
     protected void onDestroy(){handler.removeCallbacksAndMessages(null);ready=false;if(media!=null){media.release();media=null;}super.onDestroy();}
-    void fail(){Toast.makeText(this,"تعذّر العرض. اختر الفتح بتطبيق آخر من المكتبة.",Toast.LENGTH_LONG).show();finish();}
+    void fail(){Toast.makeText(this,t(R.string.could_not_play_media_try_another),Toast.LENGTH_LONG).show();finish();}
 }

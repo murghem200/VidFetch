@@ -1,5 +1,7 @@
 package app.marsa;
 
+import static app.marsa.Lang.t;
+
 import android.content.*;
 import android.graphics.*;
 import android.net.Uri;
@@ -29,7 +31,7 @@ final class Engine {
             Process p=proc;if(p!=null)p.destroyForcibly();
             HttpURLConnection h=http;if(h!=null)new Thread(h::disconnect).start();
         }
-        void check() throws IOException {if(stopped)throw new IOException("توقّفت المهمة");}
+        void check() throws IOException {if(stopped)throw new IOException(t(R.string.task_stopped));}
         void progress(int pc,String msg){}
     }
     static boolean valid(String s){
@@ -62,7 +64,7 @@ final class Engine {
         if(m!=null)return m;
         switch(ext){case "mkv":return "video/x-matroska";case "m4a":return "audio/mp4";case "opus":return "audio/ogg";default:return "application/octet-stream";}
     }
-    static String kind(String e){String m=mime(e);return m.startsWith("image/")?"صورة":m.startsWith("video/")?"فيديو":m.startsWith("audio/")?"صوت":"ملف";}
+    static String kind(String e){String m=mime(e);return m.startsWith("image/")?t(R.string.image):m.startsWith("video/")?t(R.string.video):m.startsWith("audio/")?t(R.string.audio):t(R.string.action_file);}
     static void erase(File f){
         if(java.nio.file.Files.isSymbolicLink(f.toPath())){f.delete();return;}
         File[] fs=f.listFiles();if(fs!=null)for(File a:fs)erase(a);f.delete();
@@ -119,38 +121,38 @@ final class Engine {
             r.check();String s;
             while((s=br.readLine())!=null){
                 r.check();if(s.startsWith("{")){
-                    if(out.length()+s.length()>16000000)throw new IOException("بيانات كثيرة جدًا، اختر رابطًا واحدًا");
+                    if(out.length()+s.length()>16000000)throw new IOException(t(R.string.too_much_data_select_a_single));
                     out.append(s).append('\n');
                 }else{
                     if(s.startsWith("[download]")){
-                        Matcher m=PROGRESS.matcher(s);if(m.find())r.progress((int)Double.parseDouble(m.group(1)),"جارٍ التنزيل");
-                    }else if(s.startsWith("[Merger]")||s.startsWith("[ExtractAudio]"))r.progress(-1,"جارٍ تجهيز الملف");
+                        Matcher m=PROGRESS.matcher(s);if(m.find())r.progress((int)Double.parseDouble(m.group(1)),t(R.string.downloading));
+                    }else if(s.startsWith("[Merger]")||s.startsWith("[ExtractAudio]"))r.progress(-1,t(R.string.preparing_file));
                     if(!s.trim().isEmpty())last=s;
                 }
             }
-            r.check();if(p.waitFor()!=0&&out.length()==0)throw new IOException(last.isEmpty()?"انتهت مهلة الاتصال":last);
+            r.check();if(p.waitFor()!=0&&out.length()==0)throw new IOException(last.isEmpty()?t(R.string.connection_timed_out):last);
             return out.toString().trim();
         }finally{timer.cancel(false);r.proc=null;if(p.isAlive())p.destroyForcibly();}
     }
     static String error(Throwable e){
         String s=String.valueOf(e.getMessage()),l=s.toLowerCase(Locale.US);
-        if(l.contains("no video formats")||l.contains("no video in this post"))return "لم تظهر روابط الصور في هذه الصفحة. افتح المنشور وحاول مجددًا.";
-        if(l.contains("sign in")||l.contains("login")||l.contains("log in"))return "يشترط الموقع تسجيل الدخول أو التحقّق من المستخدم.";
-        if(l.contains("ip address is blocked"))return "حجب الموقع هذا المقطع على الشبكة الحالية.";
-        if(l.contains("this video is unavailable"))return "الفيديو غير متاح من هذا الرابط.";
-        if(l.contains("drm"))return "هذا المحتوى محمي ولا يمكن تنزيله.";
-        if(l.contains("unsupported url"))return "لم يُعثر على وسائط متاحة في هذه الصفحة.";
-        if(l.contains("resolve host")||l.contains("name resolution"))return "تعذّر الوصول إلى الموقع. تحقّق من الاتصال والرابط.";
-        if(l.contains("403")||l.contains("forbidden"))return "رفض الموقع الطلب. جرّب رابطًا عامًا حديثًا.";
-        if(l.contains("unexpected_eof")||l.contains("connection reset"))return "انقطع الاتصال بالخادم قبل اكتمال الطلب. أعد المحاولة.";
-        if(l.contains("timed out"))return "انتهت مهلة الاتصال. جرّب الصيغة الأصلية إذا كانت متاحة.";
-        if(l.contains("no space"))return "مساحة التخزين غير كافية.";
+        if(l.contains("no video formats")||l.contains("no video in this post"))return t(R.string.no_image_links_found_open_the);
+        if(l.contains("sign in")||l.contains("login")||l.contains("log in"))return t(R.string.this_site_requires_sign_in_or);
+        if(l.contains("ip address is blocked"))return t(R.string.the_site_blocked_this_video_on);
+        if(l.contains("this video is unavailable"))return t(R.string.video_unavailable_at_this_link);
+        if(l.contains("drm"))return t(R.string.this_content_is_protected_and_cannot);
+        if(l.contains("unsupported url"))return t(R.string.no_available_media_found_on_this);
+        if(l.contains("resolve host")||l.contains("name resolution"))return t(R.string.could_not_reach_the_site_check);
+        if(l.contains("403")||l.contains("forbidden"))return t(R.string.the_site_refused_the_request_try);
+        if(l.contains("unexpected_eof")||l.contains("connection reset"))return t(R.string.the_server_closed_the_connection_try);
+        if(l.contains("timed out"))return t(R.string.connection_timed_out_try_the_original);
+        if(l.contains("no space"))return t(R.string.not_enough_storage);
         s=s.replaceAll("https?://\\S+","…").replace("ERROR: ","");
-        return s.equals("null")?"تعذّر إكمال العملية":s.substring(0,Math.min(s.length(),220));
+        return s.equals("null")?t(R.string.could_not_complete_this_action):s.substring(0,Math.min(s.length(),220));
     }
     static HttpURLConnection open(String url,Run r,long start,String tag)throws Exception{
         for(int i=0;i<9;i++){
-            r.check();if(!valid(url))throw new IOException("رابط غير صالح");
+            r.check();if(!valid(url))throw new IOException(t(R.string.invalid_link));
             HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();r.http=h;
             h.setConnectTimeout(13000);h.setReadTimeout(20000);h.setInstanceFollowRedirects(false);
             if(Instagram.cdn(url))h.setRequestProperty("Referer","https://www.instagram.com/");
@@ -162,7 +164,7 @@ final class Engine {
             }
             if(status<200||status>=300){h.disconnect();throw new IOException("HTTP "+status);}
             return h;
-        }throw new IOException("عدد كبير من عمليات إعادة التوجيه");
+        }throw new IOException(t(R.string.too_many_redirects));
     }
     static String type(HttpURLConnection h){String t=h.getContentType();return t==null?"":t.split(";")[0].trim().toLowerCase(Locale.US);}
     static class Option {
@@ -180,7 +182,7 @@ final class Engine {
         void audio(String u,boolean direct,String source){
             for(String x:new String[]{"mp3","m4a","opus","wav"}){
                 for(String rate:(x.equals("wav")?new String[]{""}:x.equals("mp3")?new String[]{"128","192","320"}:new String[]{"128","192"}))
-                    add("صوت  ·  "+x.toUpperCase(Locale.US)+(rate.isEmpty()?"":"   "+rate+" kbps"),"تحويل من المصدر المتاح",u,direct?"audio":"extract",rate,x);
+                    add(t(R.string.audio_alt)+x.toUpperCase(Locale.US)+(rate.isEmpty()?"":"   "+rate+" kbps"),t(R.string.convert_from_available_source),u,direct?"audio":"extract",rate,x);
             }
         }
     }
@@ -195,9 +197,9 @@ final class Engine {
             }
             if(!valid(u))continue;
             String e=ext(Uri.parse(u).getLastPathSegment()==null?"":Uri.parse(u).getLastPathSegment());
-            if(key.equals("href")&&kind(e).equals("ملف")&&!e.matches("pdf|zip|rar|7z|docx?|xlsx?|pptx?|m3u8|mpd|epub"))continue;
-            String label=el.tagName().equals("img")||el.attr("property").contains("image")?"صورة":kind(e);
-            if(label.equals("صورة")&&a.thumb.isEmpty())a.thumb=u;
+            if(key.equals("href")&&kind(e).equals(t(R.string.action_file))&&!e.matches("pdf|zip|rar|7z|docx?|xlsx?|pptx?|m3u8|mpd|epub"))continue;
+            String label=el.tagName().equals("img")||el.attr("property").contains("image")?t(R.string.image):kind(e);
+            if(label.equals(t(R.string.image))&&a.thumb.isEmpty())a.thumb=u;
             a.more.put(u,label+"  ·  "+(Uri.parse(u).getLastPathSegment()==null?"":Uri.parse(u).getLastPathSegment()));
         }
     }
@@ -221,21 +223,21 @@ final class Engine {
                         Document d=Jsoup.parse(new ByteArrayInputStream(bytes.toByteArray()),null,h.getURL().toString());
                         a.title=d.title().isEmpty()?a.host:d.title();collect(d,a);
                     }
-                    if(!a.more.isEmpty()&&a.more.values().stream().allMatch(v->v.startsWith("صورة"))&&a.more.size()>1){a.batch=true;return a;}
+                    if(!a.more.isEmpty()&&a.more.values().stream().allMatch(v->v.startsWith(t(R.string.image)))&&a.more.size()>1){a.batch=true;return a;}
                 }else if(!t.contains("mpegurl")&&!t.contains("dash+xml")){
                     if(disp!=null){Matcher m=Pattern.compile("(?i)filename\\*?=(?:UTF-8'')?\"?([^\";]+)").matcher(disp);if(m.find())path=Uri.decode(m.group(1));}
                     String e=ext(path),guess=MimeTypeMap.getSingleton().getExtensionFromMimeType(t);
                     if(guess!=null&&!t.equals("application/octet-stream")&&(e.isEmpty()||!mime(e).split("/")[0].equals(t.split("/")[0])))e=guess;
                     if(e.isEmpty())e="bin";
                     a.title=clean(path.replaceFirst("(?i)\\."+Pattern.quote(e)+"$",""));
-                    a.add(kind(e)+"  ·  "+e.toUpperCase(Locale.US),"الملف الأصلي  "+size(h.getContentLengthLong()),u,"direct","",e);
-                    if(t.startsWith("video/")||t.startsWith("audio/")||kind(e).matches("فيديو|صوت"))a.audio(u,true,e);
-                    if(t.startsWith("image/")||kind(e).equals("صورة")){
+                    a.add(kind(e)+"  ·  "+e.toUpperCase(Locale.US),t(R.string.original_file)+size(h.getContentLengthLong()),u,"direct","",e);
+                    if(t.startsWith("video/")||t.startsWith("audio/")||kind(e).matches(t(R.string.video_audio)))a.audio(u,true,e);
+                    if(t.startsWith("image/")||kind(e).equals(t(R.string.image))){
                         a.thumb=u;
                         if(!e.matches("gif|svg|svgz")){
-                            a.add("صورة  ·  JPG","جودة ٩٢٪",u,"image","92","jpg");
-                            a.add("صورة  ·  JPG","جودة ٧٥٪",u,"image","75","jpg");
-                            a.add("صورة  ·  PNG","دون ضغط فاقد إضافي",u,"image","100","png");
+                            a.add(t(R.string.image_jpg),t(R.string.quality_92_quality),u,"image","92","jpg");
+                            a.add(t(R.string.image_jpg),t(R.string.quality_75_quality),u,"image","75","jpg");
+                            a.add(t(R.string.image_png),t(R.string.no_added_lossy_compression),u,"image","100","png");
                         }
                     }
                     return a;
@@ -269,10 +271,10 @@ final class Engine {
                 boolean merge=!only&&ac.equals("none");
                 String fmt=merge?id+(e.equals("mp4")?"+ba[ext=m4a]/"+id+"+ba":e.equals("webm")?"+ba[ext=webm]/"+id+"+ba":"+ba"):id;
                 int fps=(int)Math.round(f.optDouble("fps",0)),br=(int)Math.round(f.optDouble(only?"abr":"tbr",f.optDouble("tbr",0)));
-                String rate=only?(br>0?br+" kbps":"الأصلية"):resolution>0?resolution+"p":"الأصلية";
-                String label=(only?"صوت":"فيديو")+"  ·  "+e.toUpperCase(Locale.US)+"   "+rate;
+                String rate=only?(br>0?br+" kbps":t(R.string.original)):resolution>0?resolution+"p":t(R.string.original);
+                String label=(only?t(R.string.audio):t(R.string.video))+"  ·  "+e.toUpperCase(Locale.US)+"   "+rate;
                 String bytes=size(f.optLong("filesize",f.optLong("filesize_approx",0)));
-                String detail=(estimated?resolution+"p  ·  "+br+" kbps   ":w>0&&h>0?w+" × "+h+"   ":"")+(fps>0?fps+" fps   ":"")+(merge?"دمج الصوت":bytes.isEmpty()?"من المصدر":"≈ "+bytes);
+                String detail=(estimated?resolution+"p  ·  "+br+" kbps   ":w>0&&h>0?w+" × "+h+"   ":"")+(fps>0?fps+" fps   ":"")+(merge?t(R.string.merge_audio):bytes.isEmpty()?t(R.string.from_source):"≈ "+bytes);
                 Option o=new Option(label,detail,u,"stream",fmt,e);
                 o.width=w;o.height=h;o.bitrate=br;o.fps=fps;if(tik&&!merge&&!only)o.exactBytes=f.optLong("filesize",0);
                 ranked.add(o);video|=!only;audio|=only||!ac.equals("none");
@@ -294,15 +296,15 @@ final class Engine {
             a.options.addAll(unique.values());
             if(video||a.options.isEmpty()){
                 Option high=null;
-                for(Option o:unique.values())if(o.title.startsWith("فيديو")){high=o;break;}
+                for(Option o:unique.values())if(o.title.startsWith(t(R.string.video))){high=o;break;}
                 if(high!=null&&high.height>0){
-                    Option best=new Option("فيديو  ·  أفضل جودة",high.ext.toUpperCase(Locale.US)+"   "+high.sub,u,"stream",high.fmt,high.ext);
+                    Option best=new Option(t(R.string.video_best_quality),high.ext.toUpperCase(Locale.US)+"   "+high.sub,u,"stream",high.fmt,high.ext);
                     best.exactBytes=high.exactBytes;best.width=high.width;best.height=high.height;best.mirrors=high.mirrors;best.bitrate=high.bitrate;best.fps=high.fps;
                     a.options.add(0,best);
-                }else a.options.add(0,new Option("فيديو  ·  أفضل جودة","اختيار الصيغة تلقائيًا",u,"stream","bv*+ba/b","mkv"));
+                }else a.options.add(0,new Option(t(R.string.video_best_quality),t(R.string.choose_format_automatically),u,"stream","bv*+ba/b","mkv"));
             }
             if(video||audio)a.audio(u,false,"");
-            if(valid(a.thumb))a.more.put(a.thumb,"صورة الغلاف");
+            if(valid(a.thumb))a.more.put(a.thumb,t(R.string.cover_image));
             if(!v.optBoolean("is_live")&&v.optJSONArray("formats")!=null){
                 File folder=new File(c.getCacheDir(),"inspected");folder.mkdirs();
                 File[] stale=folder.listFiles();if(stale!=null)for(File f:stale)if(System.currentTimeMillis()-f.lastModified()>600000)f.delete();
@@ -316,23 +318,23 @@ final class Engine {
         return a;
     }
     static Info list(Context c,Run r,String q,boolean search)throws Exception{
-        Info a=new Info(q.startsWith("http")?q:"https://youtube.com");a.title=search?"نتائج البحث":"عناصر القائمة";a.batch=!search;
+        Info a=new Info(q.startsWith("http")?q:"https://youtube.com");a.title=search?t(R.string.search_results):t(R.string.playlist_items);a.batch=!search;
         String s=exec(c,r,c.getCacheDir(),false,130,"--flat-playlist","--playlist-end",search?"12":"60","--dump-json","--",search?"ytsearch12:"+q:q);
         for(String line:s.split("\n"))if(line.startsWith("{")){
             JSONObject j=new JSONObject(line);String u=j.optString("webpage_url",j.optString("url"));if(valid(u))a.more.put(u,j.optString("title",u));
         }
-        if(a.more.isEmpty())throw new IOException("لا توجد نتائج متاحة");
+        if(a.more.isEmpty())throw new IOException(t(R.string.no_results_available));
         return a;
     }
     static Option batchOption(Info a,String format)throws IOException{
         for(Option o:a.options){
             if(format.equals("original"))return o;
             if(format.equals("mp3")&&o.ext.equals("mp3")&&o.fmt.equals("192"))return o;
-            if(format.equals("720")&&o.ext.equals("mp4")&&o.title.startsWith("فيديو")){
+            if(format.equals("720")&&o.ext.equals("mp4")&&o.title.startsWith(t(R.string.video))){
                 Matcher m=Pattern.compile("(\\d+)p").matcher(o.title);
                 if(m.find()&&Integer.parseInt(m.group(1))<=720)return o;
             }
         }
-        throw new IOException("لا تتوفر الصيغة المحددة. اختر «عرض صيغ أخرى» لهذا العنصر.");
+        throw new IOException(t(R.string.format_unavailable_select_other_formats_for));
     }
 }

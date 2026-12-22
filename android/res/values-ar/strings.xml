@@ -1,0 +1,306 @@
+<resources>
+    <string name="close_browser" formatted="false">"إغلاق المتصفح"</string>
+    <string name="search_or_enter_an_address" formatted="false">"ابحث أو أدخل عنوانًا"</string>
+    <string name="back" formatted="false">"السابق"</string>
+    <string name="forward" formatted="false">"التالي"</string>
+    <string name="reload" formatted="false">"تحديث"</string>
+    <string name="bookmark_page" formatted="false">"حفظ الصفحة"</string>
+    <string name="page_bookmarked" formatted="false">"حُفظت الصفحة في المفضلة"</string>
+    <string name="download_from_page" formatted="false">"تنزيل من الصفحة"</string>
+    <string name="open_a_link_first" formatted="false">"افتح رابطًا أولًا"</string>
+    <string name="invalid_address" formatted="false">"العنوان غير صالح"</string>
+    <string name="browser_protection" formatted="false">"حماية التصفّح"</string>
+    <string name="requests_blocked_on_this_page" formatted="false">"الطلبات المحجوبة في هذه الصفحة  ·  "</string>
+    <string name="the_browser_blocks_known_ad_and" formatted="false">"يحجب المتصفح طلبات نطاقات الإعلان والتتبّع ويخفي بعض مساحات الإعلانات. قد تبقى إعلانات من الموقع نفسه أو داخل الفيديو."</string>
+    <string name="disable_blocking_and_reload" formatted="false">"إيقاف الحجب وإعادة التحميل"</string>
+    <string name="enable_blocking_and_reload" formatted="false">"تشغيل الحجب وإعادة التحميل"</string>
+    <string name="clear_browsing_data" formatted="false">"مسح بيانات التصفّح"</string>
+    <string name="clear_cookies_and_site_data_and" formatted="false">"مسح ملفات الارتباط وبيانات المواقع وإغلاق علامات التبويب؟"</string>
+    <string name="cancel" formatted="false">"إلغاء"</string>
+    <string name="clear" formatted="false">"مسح"</string>
+    <string name="tabs" formatted="false">"علامات التبويب"</string>
+    <string name="new_tab" formatted="false">"علامة تبويب جديدة"</string>
+    <string name="close_a_tab_first" formatted="false">"أغلق إحدى علامات التبويب أولًا"</string>
+    <string name="new_page" formatted="false">"صفحة جديدة"</string>
+    <string name="close_tab" formatted="false">"إغلاق علامة التبويب"</string>
+    <string name="could_not_open_the_page_check" formatted="false">"تعذّر فتح الصفحة. تحقّق من الاتصال."</string>
+    <string name="link" formatted="false">"الرابط"</string>
+    <string name="show_download_options" formatted="false">"عرض خيارات التنزيل"</string>
+    <string name="open_in_new_tab" formatted="false">"فتح في علامة تبويب جديدة"</string>
+    <string name="tab_limit_reached" formatted="false">"بلغت حدّ التبويبات"</string>
+    <string name="task_stopped" formatted="false">"توقّفت المهمة"</string>
+    <string name="image" formatted="false">"صورة"</string>
+    <string name="video" formatted="false">"فيديو"</string>
+    <string name="audio" formatted="false">"صوت"</string>
+    <string name="action_file" formatted="false">"ملف"</string>
+    <string name="too_much_data_select_a_single" formatted="false">"بيانات كثيرة جدًا، اختر رابطًا واحدًا"</string>
+    <string name="downloading" formatted="false">"جارٍ التنزيل"</string>
+    <string name="preparing_file" formatted="false">"جارٍ تجهيز الملف"</string>
+    <string name="connection_timed_out" formatted="false">"انتهت مهلة الاتصال"</string>
+    <string name="no_image_links_found_open_the" formatted="false">"لم تظهر روابط الصور في هذه الصفحة. افتح المنشور وحاول مجددًا."</string>
+    <string name="this_site_requires_sign_in_or" formatted="false">"يشترط الموقع تسجيل الدخول أو التحقّق من المستخدم."</string>
+    <string name="the_site_blocked_this_video_on" formatted="false">"حجب الموقع هذا المقطع على الشبكة الحالية."</string>
+    <string name="video_unavailable_at_this_link" formatted="false">"الفيديو غير متاح من هذا الرابط."</string>
+    <string name="this_content_is_protected_and_cannot" formatted="false">"هذا المحتوى محمي ولا يمكن تنزيله."</string>
+    <string name="no_available_media_found_on_this" formatted="false">"لم يُعثر على وسائط متاحة في هذه الصفحة."</string>
+    <string name="could_not_reach_the_site_check" formatted="false">"تعذّر الوصول إلى الموقع. تحقّق من الاتصال والرابط."</string>
+    <string name="the_site_refused_the_request_try" formatted="false">"رفض الموقع الطلب. جرّب رابطًا عامًا حديثًا."</string>
+    <string name="the_server_closed_the_connection_try" formatted="false">"انقطع الاتصال بالخادم قبل اكتمال الطلب. أعد المحاولة."</string>
+    <string name="connection_timed_out_try_the_original" formatted="false">"انتهت مهلة الاتصال. جرّب الصيغة الأصلية إذا كانت متاحة."</string>
+    <string name="not_enough_storage" formatted="false">"مساحة التخزين غير كافية."</string>
+    <string name="could_not_complete_this_action" formatted="false">"تعذّر إكمال العملية"</string>
+    <string name="invalid_link" formatted="false">"رابط غير صالح"</string>
+    <string name="too_many_redirects" formatted="false">"عدد كبير من عمليات إعادة التوجيه"</string>
+    <string name="audio_alt" formatted="false">"صوت  ·  "</string>
+    <string name="convert_from_available_source" formatted="false">"تحويل من المصدر المتاح"</string>
+    <string name="original_file" formatted="false">"الملف الأصلي  "</string>
+    <string name="video_audio" formatted="false">"فيديو|صوت"</string>
+    <string name="image_jpg" formatted="false">"صورة  ·  JPG"</string>
+    <string name="quality_92_quality" formatted="false">"جودة ٩٢٪"</string>
+    <string name="quality_75_quality" formatted="false">"جودة ٧٥٪"</string>
+    <string name="image_png" formatted="false">"صورة  ·  PNG"</string>
+    <string name="no_added_lossy_compression" formatted="false">"دون ضغط فاقد إضافي"</string>
+    <string name="original" formatted="false">"الأصلية"</string>
+    <string name="merge_audio" formatted="false">"دمج الصوت"</string>
+    <string name="from_source" formatted="false">"من المصدر"</string>
+    <string name="video_best_quality" formatted="false">"فيديو  ·  أفضل جودة"</string>
+    <string name="choose_format_automatically" formatted="false">"اختيار الصيغة تلقائيًا"</string>
+    <string name="cover_image" formatted="false">"صورة الغلاف"</string>
+    <string name="search_results" formatted="false">"نتائج البحث"</string>
+    <string name="playlist_items" formatted="false">"عناصر القائمة"</string>
+    <string name="no_results_available" formatted="false">"لا توجد نتائج متاحة"</string>
+    <string name="format_unavailable_select_other_formats_for" formatted="false">"لا تتوفر الصيغة المحددة. اختر «عرض صيغ أخرى» لهذا العنصر."</string>
+    <string name="could_not_access_the_story_it" formatted="false">"تعذّر الوصول إلى القصة. قد تحتاج إلى تسجيل الدخول أو تكون قد انتهت."</string>
+    <string name="the_public_page_did_not_provide" formatted="false">"لم تظهر وسائط المنشور في الصفحة العامة."</string>
+    <string name="select_media" formatted="false">"اختيار الوسائط"</string>
+    <string name="open_the_requested_link_first_use" formatted="false">"اعرض الرابط المطلوب أولًا. يمكنك إعادة فتحه من الزر المجاور."</string>
+    <string name="no_downloadable_media_found_wait_for" formatted="false">"لم تظهر وسائط قابلة للحفظ. انتظر اكتمال العرض أو تحقّق من صلاحية الرابط."</string>
+    <string name="open_story" formatted="false">"فتح القصة"</string>
+    <string name="open_post" formatted="false">"فتح المنشور"</string>
+    <string name="sign_in_to_instagram" formatted="false">"تسجيل الدخول إلى إنستغرام"</string>
+    <string name="completed" formatted="false">"اكتمل"</string>
+    <string name="no_link_found_in_shared_text" formatted="false">"لم أجد رابطًا في النص المشترك"</string>
+    <string name="shared_links" formatted="false">"الروابط المشتركة"</string>
+    <string name="downloads" formatted="false">"التنزيلات"</string>
+    <string name="explore" formatted="false">"استكشف"</string>
+    <string name="settings" formatted="false">"الإعدادات"</string>
+    <string name="bookmarks" formatted="false">"المفضلة"</string>
+    <string name="switch_theme" formatted="false">"تبديل المظهر"</string>
+    <string name="home" formatted="false">"الرئيسية"</string>
+    <string name="browser" formatted="false">"المتصفح"</string>
+    <string name="library" formatted="false">"مكتبتي"</string>
+    <string name="files" formatted="false">"الملفات"</string>
+    <string name="history" formatted="false">"السجل"</string>
+    <string name="select" formatted="false">"تحديد"</string>
+    <string name="all" formatted="false">"الكل"</string>
+    <string name="active" formatted="false">"قيد التنزيل"</string>
+    <string name="search_by_name_site_or_format" formatted="false">"ابحث بالاسم أو الموقع أو الصيغة"</string>
+    <string name="search_downloads" formatted="false">"ابحث في التنزيلات"</string>
+    <string name="link_or_youtube_search" formatted="false">"رابط أو بحث في YouTube"</string>
+    <string name="paste" formatted="false">"لصق"</string>
+    <string name="clipboard_is_empty" formatted="false">"الحافظة فارغة"</string>
+    <string name="download_options" formatted="false">"خيارات التنزيل"</string>
+    <string name="open_link_in_browser" formatted="false">"فتح الرابط في المتصفح"</string>
+    <string name="playlist" formatted="false">"قائمة تشغيل"</string>
+    <string name="recent_downloads" formatted="false">"أحدث التنزيلات"</string>
+    <string name="see_all" formatted="false">"عرض الكل"</string>
+    <string name="search_for_a_video" formatted="false">"ابحث عن فيديو"</string>
+    <string name="your_interests" formatted="false">"من اهتماماتك"</string>
+    <string name="topics_to_explore" formatted="false">"مواضيع لمشاهدتها"</string>
+    <string name="science_and_space" formatted="false">"علوم وفضاء"</string>
+    <string name="nature_documentaries" formatted="false">"وثائقيات الطبيعة"</string>
+    <string name="technology" formatted="false">"تقنية"</string>
+    <string name="relaxing_music" formatted="false">"موسيقى هادئة"</string>
+    <string name="travel" formatted="false">"رحلات وسفر"</string>
+    <string name="short_films" formatted="false">"أفلام قصيرة"</string>
+    <string name="sports" formatted="false">"رياضة"</string>
+    <string name="photography_and_art" formatted="false">"تصوير وفنون"</string>
+    <string name="choose_a_topic_to_search_youtube" formatted="false">"اختر موضوعًا لعرض نتائجه من YouTube. يمكنك حفظ آخر موضوع محليًا من الإعدادات."</string>
+    <string name="open_in_browser" formatted="false">"فتح في المتصفح"</string>
+    <string name="download_preferences" formatted="false">"تفضيلات التنزيل"</string>
+    <string name="download_over_wi_fi_only" formatted="false">"التنزيل عبر Wi-Fi فقط"</string>
+    <string name="the_connection_is_checked_when_each" formatted="false">"يُفحص الاتصال عند بدء كل مهمة. يظل تحليل الروابط والبحث متاحين عبر بيانات الهاتف."</string>
+    <string name="notification_settings" formatted="false">"إعدادات الإشعارات"</string>
+    <string name="open_notification_settings_on_your_device" formatted="false">"افتح إعدادات الإشعارات من النظام"</string>
+    <string name="remember_last_search_in_explore" formatted="false">"تذكّر آخر بحث في «استكشف»"</string>
+    <string name="suggestions_from_recent_searches" formatted="false">"اقتراحات من عمليات البحث الأخيرة"</string>
+    <string name="vidfetch_stores_up_to_36_results" formatted="false">"يحفظ التطبيق حتى ٣٦ نتيجة على الجهاز لاستعراضها في «استكشف». إيقاف الميزة يحذف الاقتراحات."</string>
+    <string name="ad_and_tracker_domain_blocking_is" formatted="false">"الحجب المحلي لنطاقات الإعلانات والتتبع مفعّل افتراضيًا. اضغط الدرع في المتصفح لضبطه أو لمسح بيانات التصفح. لا تنتقل جلسات تسجيل الدخول إلى أداة التنزيل."</string>
+    <string name="save_location" formatted="false">"مجلد الحفظ"</string>
+    <string name="find_your_downloads_in_your_device" formatted="false">"يمكنك الوصول إلى ملفاتك من مدير الملفات في الهاتف."</string>
+    <string name="about_vidfetch" formatted="false">"حول VidFetch"</string>
+    <string name="ad_free_downloader_downloads_and_links" formatted="false">"تطبيق بلا إعلانات. تُحفظ التنزيلات وروابطها على جهازك. يرسل البحث كلماتك إلى YouTube، ويتصل تحليل الروابط بمواقع المصادر. استخدمه للمحتوى المسموح لك بحفظه."</string>
+    <string name="enter_a_link_or_search_term" formatted="false">"أدخل رابطًا أو عبارة بحث"</string>
+    <string name="paste_a_playlist_link" formatted="false">"ألصق رابط قائمة التشغيل"</string>
+    <string name="download_story" formatted="false">"تنزيل القصة"</string>
+    <string name="download_post" formatted="false">"تنزيل المنشور"</string>
+    <string name="searching" formatted="false">"جارٍ البحث"</string>
+    <string name="preparing_preview" formatted="false">"جارٍ تجهيز المعاينة"</string>
+    <string name="view_story_on_instagram" formatted="false">"عرض القصة في صفحة إنستغرام"</string>
+    <string name="waiting_for_the_site_to_respond" formatted="false">"  ·  ما زلنا ننتظر استجابة الموقع"</string>
+    <string name="could_not_show_options" formatted="false">"تعذّر عرض الخيارات"</string>
+    <string name="open_story_on_instagram" formatted="false">"افتح القصة في إنستغرام"</string>
+    <string name="open_post_on_instagram" formatted="false">"افتح المنشور في إنستغرام"</string>
+    <string name="instagram_did_not_provide_a_direct" formatted="false">"لم يوفّر إنستغرام رابط القصة مباشرة. اعرضها هنا، وسجّل الدخول في صفحة إنستغرام إذا طلب منك ذلك. لا يمكن استعادة قصة منتهية."</string>
+    <string name="no_media_found_on_the_public" formatted="false">"لم تظهر وسائط المنشور في الصفحة العامة. جرّب عرضه هنا لاختيار الوسائط الظاهرة."</string>
+    <string name="view_story_here" formatted="false">"عرض القصة هنا"</string>
+    <string name="view_post_here" formatted="false">"عرض المنشور هنا"</string>
+    <string name="retry" formatted="false">"إعادة المحاولة"</string>
+    <string name="close" formatted="false">"إغلاق"</string>
+    <string name="preview_unavailable" formatted="false">"تعذّرت المعاينة"</string>
+    <string name="download_media" formatted="false">"تنزيل الوسائط"</string>
+    <string name="selected" formatted="false">"المحدّد  "</string>
+    <string name="deselect_all" formatted="false">"إلغاء الكل"</string>
+    <string name="select_all" formatted="false">"تحديد الكل"</string>
+    <string name="download" formatted="false">"تنزيل"</string>
+    <string name="download_selected" formatted="false">"تنزيل المحدّد  ·  "</string>
+    <string name="select_an_item" formatted="false">"اختر عنصرًا"</string>
+    <string name="quality_and_format" formatted="false">"الجودة والصيغة"</string>
+    <string name="save_link" formatted="false">"حفظ الرابط"</string>
+    <string name="link_saved" formatted="false">"تم حفظ الرابط"</string>
+    <string name="other_media" formatted="false">"وسائط أخرى"</string>
+    <string name="batch_download" formatted="false">"تنزيل مجموعة  ·  "</string>
+    <string name="batch_download_alt" formatted="false">"تنزيل مجموعة"</string>
+    <string name="select_items_and_choose_a_format" formatted="false">"حدّد العناصر ثم اختر صيغة التنزيل. إذا لم تتوفر الصيغة لأحد العناصر يمكنك تغييره لاحقًا من المكتبة."</string>
+    <string name="best_quality_or_original_file" formatted="false">"الجودة الأفضل أو الملف الأصلي"</string>
+    <string name="mp4_up_to_720p_where_listed" formatted="false">"MP4 حتى 720p بالدقات المعلنة"</string>
+    <string name="mp3_at_192_kbps" formatted="false">"MP3 بمعدل 192 kbps"</string>
+    <string name="download_selected_alt" formatted="false">"تنزيل المحدّد"</string>
+    <string name="select_at_least_one_item" formatted="false">"حدّد عنصرًا واحدًا على الأقل"</string>
+    <string name="select_or_deselect_all" formatted="false">"تحديد الكل أو إلغاء التحديد"</string>
+    <string name="start_download" formatted="false">"بدء التنزيل"</string>
+    <string name="best_quality" formatted="false">"أفضل جودة"</string>
+    <string name="other_sources_at_this_quality" formatted="false">"مصادر بديلة بالجودة نفسها"</string>
+    <string name="download_alt" formatted="false">"تنزيل "</string>
+    <string name="added_to_downloads" formatted="false">"أُضيف إلى التنزيلات  ·  "</string>
+    <string name="saved_links" formatted="false">"روابطي"</string>
+    <string name="remove" formatted="false">"إزالة"</string>
+    <string name="tap_save_link_on_the_quality" formatted="false">"اضغط «حفظ الرابط» في شاشة الجودة للعودة إليه لاحقًا."</string>
+    <string name="image_video" formatted="false">"صورة|فيديو"</string>
+    <string name="file_options" formatted="false">"خيارات الملف"</string>
+    <string name="selected_alt" formatted="false">"محدّد"</string>
+    <string name="not_selected" formatted="false">"غير محدّد"</string>
+    <string name="done" formatted="false">"إنهاء"</string>
+    <string name="remove_from_history" formatted="false">"حذف من السجل"</string>
+    <string name="move" formatted="false">"نقل"</string>
+    <string name="share" formatted="false">"مشاركة"</string>
+    <string name="action_delete" formatted="false">"حذف"</string>
+    <string name="share_files" formatted="false">"مشاركة الملفات"</string>
+    <string name="could_not_share" formatted="false">"تعذّرت المشاركة"</string>
+    <string name="deleted" formatted="false">"تم الحذف"</string>
+    <string name="moved" formatted="false">"تم النقل"</string>
+    <string name="failed_to_complete" formatted="false">"   تعذّر إتمام "</string>
+    <string name="move_to" formatted="false">"نقل إلى  ·  "</string>
+    <string name="choose_a_folder_inside_download_or" formatted="false">"اختر وجهة داخل Download أو اكتب اسم مجلد جديد."</string>
+    <string name="folder_name" formatted="false">"اسم المجلد"</string>
+    <string name="move_to_folder" formatted="false">"نقل إلى المجلد"</string>
+    <string name="enter_one_valid_folder_name" formatted="false">"أدخل اسمًا صالحًا لمجلد واحد"</string>
+    <string name="permanently_delete_from_device" formatted="false">"حذف نهائي من الهاتف"</string>
+    <string name="files_selected" formatted="false">"عدد الملفات المحدّدة  "</string>
+    <string name="ndownload_history_will_be_kept_if" formatted="false">"\nسيبقى سجل التنزيل إن كان محفوظًا."</string>
+    <string name="remove_from_history_only" formatted="false">"حذف من السجل فقط؟"</string>
+    <string name="items" formatted="false">"عدد العناصر  "</string>
+    <string name="nfiles_will_remain_on_this_device" formatted="false">"\nستبقى الملفات على الهاتف."</string>
+    <string name="in_library" formatted="false">"في المكتبة"</string>
+    <string name="missing_from_library" formatted="false">"غير موجود في المكتبة"</string>
+    <string name="imported" formatted="false">"تاريخ الاستيراد  "</string>
+    <string name="download_again" formatted="false">"تنزيل مجددًا"</string>
+    <string name="history_is_empty" formatted="false">"السجل فارغ"</string>
+    <string name="no_results" formatted="false">"لا توجد نتائج"</string>
+    <string name="keep_forever" formatted="false">"الاحتفاظ دائمًا"</string>
+    <string name="after_one_day" formatted="false">"بعد يوم واحد"</string>
+    <string name="after_7_days" formatted="false">"بعد 7 أيام"</string>
+    <string name="after_30_days" formatted="false">"بعد 30 يومًا"</string>
+    <string name="after_90_days" formatted="false">"بعد 90 يومًا"</string>
+    <string name="after_one_year" formatted="false">"بعد سنة"</string>
+    <string name="download_history" formatted="false">"سجل التنزيلات"</string>
+    <string name="keep_history" formatted="false">"مدة الاحتفاظ بالسجل"</string>
+    <string name="delete_automatically" formatted="false">"حذف تلقائي "</string>
+    <string name="older_entries_will_be_removed_now" formatted="false">"ستُحذف الآن كل السجلات التي تجاوزت هذه المدة، وستبقى الملفات على الهاتف."</string>
+    <string name="enable" formatted="false">"تفعيل"</string>
+    <string name="time_starts_when_a_download_finishes" formatted="false">"تبدأ المدة من اكتمال التنزيل. يُنظّف السجل دوريًا وعند فتح التطبيق دون حذف الملفات."</string>
+    <string name="pause" formatted="false">"إيقاف مؤقت"</string>
+    <string name="resume" formatted="false">"استئناف"</string>
+    <string name="choose_another_format" formatted="false">"اختيار صيغة أخرى"</string>
+    <string name="open" formatted="false">"فتح"</string>
+    <string name="no_downloads_yet" formatted="false">"لا تنزيلات بعد"</string>
+    <string name="share_a_link_from_any_app" formatted="false">"شارك رابطًا من أي تطبيق واختر «VidFetch» لعرض صيغ التنزيل المتاحة."</string>
+    <string name="try_a_different_search_or_file" formatted="false">"جرّب تغيير البحث أو نوع الملف."</string>
+    <string name="share_link" formatted="false">"مشاركة الرابط"</string>
+    <string name="share_file" formatted="false">"مشاركة الملف"</string>
+    <string name="open_with" formatted="false">"فتح بتطبيق آخر"</string>
+    <string name="copy_link" formatted="false">"نسخ الرابط"</string>
+    <string name="other_formats" formatted="false">"عرض صيغ أخرى"</string>
+    <string name="move_to_folder_alt" formatted="false">"نقل إلى مجلد"</string>
+    <string name="delete_file_from_device" formatted="false">"حذف الملف من الهاتف"</string>
+    <string name="cancel_and_delete_partial_file" formatted="false">"إلغاء وحذف الجزء المؤقت"</string>
+    <string name="could_not_delete_file" formatted="false">"تعذّر حذف الملف"</string>
+    <string name="could_not_open_file" formatted="false">"تعذّر فتح الملف"</string>
+    <string name="lock_controls" formatted="false">"قفل اللمس"</string>
+    <string name="unlocked" formatted="false">"أُلغي القفل"</string>
+    <string name="back_to_library" formatted="false">"عودة"</string>
+    <string name="subtitles" formatted="false">"الترجمة"</string>
+    <string name="picture_in_picture" formatted="false">"نافذة عائمة"</string>
+    <string name="forward_10_seconds" formatted="false">"تقديم عشر ثوانٍ"</string>
+    <string name="back_10_seconds" formatted="false">"رجوع عشر ثوانٍ"</string>
+    <string name="progress" formatted="false">"التقدم"</string>
+    <string name="playback_speed" formatted="false">"سرعة التشغيل"</string>
+    <string name="action_repeat" formatted="false">"تكرار"</string>
+    <string name="repeat_on" formatted="false">"التكرار مفعّل"</string>
+    <string name="repeat_off" formatted="false">"التكرار متوقف"</string>
+    <string name="aspect_ratio" formatted="false">"أبعاد العرض"</string>
+    <string name="fit" formatted="false">"ملاءمة"</string>
+    <string name="fill_screen" formatted="false">"ملء الشاشة"</string>
+    <string name="stretch" formatted="false">"تمديد"</string>
+    <string name="rotate_screen" formatted="false">"تدوير الشاشة"</string>
+    <string name="unlock" formatted="false">"فتح القفل"</string>
+    <string name="resume_from" formatted="false">"متابعة من "</string>
+    <string name="play" formatted="false">"تشغيل"</string>
+    <string name="could_not_open_picture_in_picture" formatted="false">"تعذّر فتح النافذة العائمة"</string>
+    <string name="brightness" formatted="false">"السطوع  "</string>
+    <string name="player_volume" formatted="false">"صوت المشغّل  "</string>
+    <string name="subtitles_off" formatted="false">"توقفت الترجمة"</string>
+    <string name="could_not_open_files" formatted="false">"تعذّر فتح الملفات"</string>
+    <string name="subtitles_loaded" formatted="false">"تم تحميل الترجمة"</string>
+    <string name="choose_a_utf_8_srt_file" formatted="false">"اختر ترجمة SRT بترميز UTF-8"</string>
+    <string name="could_not_play_media_try_another" formatted="false">"تعذّر العرض. اختر الفتح بتطبيق آخر من المكتبة."</string>
+    <string name="app_stopped_you_can_resume" formatted="false">"توقّف التطبيق، يمكنك الاستئناف"</string>
+    <string name="queued" formatted="false">"في الانتظار"</string>
+    <string name="paused" formatted="false">"متوقف مؤقتًا"</string>
+    <string name="pausing" formatted="false">"جارٍ الإيقاف"</string>
+    <string name="vidfetch_downloads" formatted="false">"تنزيلات VidFetch"</string>
+    <string name="preparing_downloads" formatted="false">"تجهيز التنزيلات"</string>
+    <string name="connecting" formatted="false">"جارٍ الاتصال"</string>
+    <string name="connect_to_wi_fi_and_resume" formatted="false">"اتصل بشبكة Wi-Fi ثم استأنف التنزيل"</string>
+    <string name="analyzing_link" formatted="false">"جارٍ تحليل الرابط"</string>
+    <string name="trying_another_source_at_the_same" formatted="false">"تجربة مصدر آخر بالدقة نفسها"</string>
+    <string name="refreshing_media_link" formatted="false">"تحديث رابط الوسائط"</string>
+    <string name="could_not_refresh_this_quality_analyze" formatted="false">"تعذّر تحديث الجودة المختارة. أعد تحليل الرابط."</string>
+    <string name="file_preparation_failed" formatted="false">"لم يكتمل تجهيز الملف"</string>
+    <string name="converting" formatted="false">"جارٍ التحويل"</string>
+    <string name="image_too_large_to_convert_download" formatted="false">"الصورة كبيرة للتحويل، نزّل الأصل"</string>
+    <string name="could_not_convert_image_download_the" formatted="false">"تعذّر تحويل الصورة، نزّل الأصل"</string>
+    <string name="could_not_convert_image" formatted="false">"تعذّر تحويل الصورة"</string>
+    <string name="empty_file" formatted="false">"الملف فارغ"</string>
+    <string name="image_unreadable_reopen_the_post_to" formatted="false">"تعذّر قراءة الصورة. أعد فتح المنشور لتجديد الرابط."</string>
+    <string name="file_size_differs_from_the_selected" formatted="false">"حجم الملف لا يطابق مسار تيك توك المختار. أعد تحليل الرابط."</string>
+    <string name="the_site_returned_a_lower_resolution" formatted="false">"أعاد الموقع دقة أقل من اختيارك. اختر صيغة أخرى."</string>
+    <string name="file_shorter_than_advertised_try_again" formatted="false">"الملف أقصر من المدة المعلنة. أعد المحاولة."</string>
+    <string name="saving" formatted="false">"جارٍ الحفظ"</string>
+    <string name="the_site_returned_a_page_instead" formatted="false">"أعاد الموقع صفحة بدلًا من الملف"</string>
+    <string name="could_not_resume_file" formatted="false">"تعذّر استئناف الملف"</string>
+    <string name="connection_lost_before_the_download_finished" formatted="false">"انقطع الاتصال قبل اكتمال الملف"</string>
+    <string name="could_not_create_file" formatted="false">"تعذّر إنشاء الملف"</string>
+    <string name="could_not_publish_file" formatted="false">"تعذّر نشر الملف"</string>
+    <string name="app_language" formatted="false">"لغة التطبيق"</string>
+    <string name="download_options_appear_when_the_requested" formatted="false">"سيظهر خيار التنزيل تلقائيًا عند العثور على القصة المطلوبة. قد تُسجّل المشاهدة في إنستغرام."</string>
+    <string name="sign_in_here_if_instagram_asks" formatted="false">"سجّل الدخول هنا إن طلب إنستغرام ذلك، ثم اضغط «فتح القصة»."</string>
+    <string name="story_not_found_check_that_you" formatted="false">"لم تظهر القصة المطلوبة. تأكد من صلاحيتها وصلاحية الوصول إليها ثم أعد فتحها."</string>
+    <string name="instagram_may_record_a_view_sign" formatted="false">"عرض القصة قد يُسجّل مشاهدة لدى إنستغرام. يلزم تسجيل الدخول هنا إذا طلب الموقع ذلك."</string>
+    <string name="instagram_could_not_load_check_your" formatted="false">"تعذّر تحميل صفحة إنستغرام. تحقّق من الاتصال ثم أعد المحاولة."</string>
+    <string name="the_page_moved_to_another_story" formatted="false">"انتقلت الصفحة إلى قصة أخرى. أعد فتح القصة المطلوبة."</string>
+    <string name="checking_the_visible_story" formatted="false">"البحث عن القصة المعروضة"</string>
+    <string name="find_story" formatted="false">"اكتشاف القصة"</string>
+    <string name="no_direct_file_available_for_this" formatted="false">"لم يتوفر ملف مباشر لهذه القصة."</string>
+    <string name="invalid_story_video">تعذّر تشغيل ملف فيديو القصة. أعد فتح القصة وحاول مجددًا.</string>
+</resources>

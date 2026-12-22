@@ -1,5 +1,7 @@
 package app.marsa;
 
+import static app.marsa.Lang.t;
+
 import android.app.*;
 import android.graphics.*;
 import android.content.*;
@@ -30,7 +32,7 @@ public class Transfers extends Service {
         Job(JSONObject j)throws Exception{
             source=j.optString("source");path=j.optString("path");id=j.getString("id");name=j.getString("name");url=j.getString("url");mode=j.getString("mode");fmt=j.getString("fmt");ext=j.getString("ext");
             label=j.getString("label");mirrors=j.optString("mirrors");exactBytes=j.optLong("exactBytes");width=j.optInt("width");height=j.optInt("height");resolution=j.optString("resolution");uri=j.optString("uri");tag=j.optString("tag");duration=j.optDouble("duration",0);bytes=j.optLong("bytes");status=j.getString("status");note=j.optString("note");
-            if(active()){status="paused";note="توقّف التطبيق، يمكنك الاستئناف";}
+            if(active()){status="paused";note=t(R.string.app_stopped_you_can_resume);}
         }
         JSONObject json()throws Exception{return new JSONObject().put("source",source).put("path",path).put("id",id).put("name",name).put("url",url).put("mode",mode).put("fmt",fmt).put("ext",ext).put("label",label).put("width",width).put("height",height).put("resolution",resolution).put("mirrors",mirrors).put("exactBytes",exactBytes).put("uri",uri).put("tag",tag).put("bytes",bytes).put("duration",duration).put("status",status).put("note",note);}
         boolean active(){return status.equals("queued")||status.equals("working");}
@@ -61,7 +63,7 @@ public class Transfers extends Service {
     static void enqueue(Context c,List<Job> tasks){
         for(Job j:tasks){
             synchronized(j){
-                j.stopped=false;j.status="queued";j.note="في الانتظار";j.percent=-1;
+                j.stopped=false;j.status="queued";j.note=t(R.string.queued);j.percent=-1;
                 if(!jobs.contains(j))jobs.add(0,j);
             }
         }
@@ -70,8 +72,8 @@ public class Transfers extends Service {
     }
     static void pause(Context c,Job j){
         synchronized(j){
-            if(j.status.equals("queued")){j.status="paused";j.note="متوقف مؤقتًا";}
-            else if(j.status.equals("working")){j.note="جارٍ الإيقاف";j.cancel();}
+            if(j.status.equals("queued")){j.status="paused";j.note=t(R.string.paused);}
+            else if(j.status.equals("working")){j.note=t(R.string.pausing);j.cancel();}
         }
         save(c);
     }
@@ -89,11 +91,11 @@ public class Transfers extends Service {
     }};
     @Override public void onCreate(){
         super.onCreate();load(this);nm=getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"تنزيلات VidFetch",NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL,t(R.string.vidfetch_downloads),NotificationManager.IMPORTANCE_LOW));
         main.post(ticker);
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId){
-        startForeground(23,notice("VidFetch","تجهيز التنزيلات",-1));
+        startForeground(23,notice("VidFetch",t(R.string.preparing_downloads),-1));
         worker.execute(()->{
             for(;;){
                 Job next=null;
@@ -111,15 +113,15 @@ public class Transfers extends Service {
         PowerManager.WakeLock lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"marsa:transfer");
         try{
             synchronized(j){if(!j.status.equals("queued"))return;j.status="working";}
-            lock.acquire(3*60*60*1000L);j.note="جارٍ الاتصال";save(this);
+            lock.acquire(3*60*60*1000L);j.note=t(R.string.connecting);save(this);
             if(prefs(this).getBoolean("wifi",false)){
                 ConnectivityManager cm=getSystemService(ConnectivityManager.class);
                 NetworkCapabilities cp=cm.getNetworkCapabilities(cm.getActiveNetwork());
-                if(cp==null||!cp.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))throw new IOException("اتصل بشبكة Wi-Fi ثم استأنف التنزيل");
+                if(cp==null||!cp.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))throw new IOException(t(R.string.connect_to_wi_fi_and_resume));
             }
             File dir=j.folder(this);dir.mkdirs();File f;
             if(j.mode.equals("batch")){
-                j.progress(-1,"جارٍ تحليل الرابط");
+                j.progress(-1,t(R.string.analyzing_link));
                 Info a=inspect(this,j,j.url);Option o=batchOption(a,j.fmt);
                 j.check();j.name=clean(a.title);j.mode=o.mode;j.fmt=o.fmt;j.ext=o.ext;j.label=o.title;j.mirrors=o.mirrors;j.exactBytes=o.exactBytes;j.width=o.width;j.height=o.height;j.prepared=o.prepared;j.duration=o.duration;save(this);
             }
@@ -140,7 +142,7 @@ public class Transfers extends Service {
                         for(int attempt=0;attempt<variants.length;attempt++){
                             List<String> quick=new ArrayList<>(args);
                             if(!j.mode.equals("extract"))quick.set(quick.indexOf("-f")+1,variants[attempt]);
-                            if(attempt>0)j.progress(-1,"تجربة مصدر آخر بالدقة نفسها");
+                            if(attempt>0)j.progress(-1,t(R.string.trying_another_source_at_the_same));
                             Collections.addAll(quick,"--socket-timeout",variants.length>1?"15":"32","--retries",variants.length>1?"0":"1","--load-info-json",j.prepared.toString());
                             try{exec(this,j,dir,false,14400,quick.toArray(new String[0]));cached=true;break;}
                             catch(IOException ex){j.check();if(ex.getMessage()!=null&&ex.getMessage().contains("no space"))throw ex;}
@@ -148,12 +150,12 @@ public class Transfers extends Service {
                     }finally{j.prepared.delete();j.prepared=null;}
                 }
                 if(!cached){
-                    j.progress(-1,"تحديث رابط الوسائط");
+                    j.progress(-1,t(R.string.refreshing_media_link));
                     if(!j.mirrors.isEmpty()&&j.mode.equals("stream")){
                         Info fresh=inspect(this,j,j.url);
                         Option selected=null;
                         for(Option o:fresh.options)if(o.mode.equals("stream")&&o.ext.equals(j.ext)&&o.width==j.width&&o.height==j.height&&o.fmt.equals(j.fmt)){selected=o;break;}
-                        if(selected==null||selected.prepared==null)throw new IOException("تعذّر تحديث الجودة المختارة. أعد تحليل الرابط.");
+                        if(selected==null||selected.prepared==null)throw new IOException(t(R.string.could_not_refresh_this_quality_analyze));
                         try{
                             String[] variants=(selected.fmt+(selected.mirrors.isEmpty()?"":";"+selected.mirrors)).split(";");
                             for(int i=variants.length-1;i>=0;i--){
@@ -166,7 +168,7 @@ public class Transfers extends Service {
                     }else{Collections.addAll(args,"--retries","2","--",j.url);exec(this,j,dir,false,14400,args.toArray(new String[0]));}
                 }
                 f=null;File[] files=dir.listFiles();if(files!=null)for(File file:files)if(file.getName().matches("media\\.[a-zA-Z0-9]{1,8}")&&!file.getName().matches(".*\\.(part|ytdl|temp)")&&(!j.mode.equals("extract")||ext(file.getName()).equals(j.ext)))f=file;
-                if(f==null)throw new IOException("لم يكتمل تجهيز الملف");
+                if(f==null)throw new IOException(t(R.string.file_preparation_failed));
             }else{
                 File raw=new File(dir,"data.part");
                 if(!new File(dir,"complete").exists()){
@@ -174,33 +176,33 @@ public class Transfers extends Service {
                 }
                 if(j.mode.equals("direct"))f=raw;
                 else{
-                    f=new File(dir,"result."+j.ext);j.progress(-1,"جارٍ التحويل");
+                    f=new File(dir,"result."+j.ext);j.progress(-1,t(R.string.converting));
                     if(j.mode.equals("audio")){
                         List<String> cmd=new ArrayList<>(Arrays.asList("-protocol_whitelist","file,pipe","-i",raw.toString(),"-map","0:a:0","-vn","-c:a",j.ext.equals("mp3")?"libmp3lame":j.ext.equals("opus")?"libopus":j.ext.equals("wav")?"pcm_s16le":"aac"));
                         if(!j.fmt.isEmpty())Collections.addAll(cmd,"-b:a",j.fmt+"k");
                         cmd.add(f.toString());exec(this,j,dir,true,10800,cmd.toArray(new String[0]));
                     }else{
                         BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(raw.toString(),o);
-                        if((long)o.outHeight*o.outWidth>Math.min(34000000,Runtime.getRuntime().maxMemory()/9))throw new IOException("الصورة كبيرة للتحويل، نزّل الأصل");
-                        Bitmap b=BitmapFactory.decodeFile(raw.toString());if(b==null)throw new IOException("تعذّر تحويل الصورة، نزّل الأصل");
-                        try(OutputStream out=new FileOutputStream(f)){if(!b.compress(j.ext.equals("png")?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,Integer.parseInt(j.fmt),out))throw new IOException("تعذّر تحويل الصورة");}finally{b.recycle();}
+                        if((long)o.outHeight*o.outWidth>Math.min(34000000,Runtime.getRuntime().maxMemory()/9))throw new IOException(t(R.string.image_too_large_to_convert_download));
+                        Bitmap b=BitmapFactory.decodeFile(raw.toString());if(b==null)throw new IOException(t(R.string.could_not_convert_image_download_the));
+                        try(OutputStream out=new FileOutputStream(f)){if(!b.compress(j.ext.equals("png")?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,Integer.parseInt(j.fmt),out))throw new IOException(t(R.string.could_not_convert_image));}finally{b.recycle();}
                     }
                 }
             }
-            j.check();if(f.length()==0)throw new IOException("الملف فارغ");
-            if(j.mode.equals("direct")&&kind(j.ext).equals("صورة")&&Instagram.cdn(j.url)){
+            j.check();if(f.length()==0)throw new IOException(t(R.string.empty_file));
+            if(j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.image))&&Instagram.cdn(j.url)){
                 BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
                 BitmapFactory.decodeFile(f.getPath(),bounds);
                 if(bounds.outWidth<=0||bounds.outHeight<=0){
                     f.delete();new File(dir,"complete").delete();
-                    throw new IOException("تعذّر قراءة الصورة. أعد فتح المنشور لتجديد الرابط.");
+                    throw new IOException(t(R.string.image_unreadable_reopen_the_post_to));
                 }
                 j.resolution=bounds.outWidth+" × "+bounds.outHeight;
                 if("image/webp".equals(bounds.outMimeType))j.ext="webp";
                 if("image/png".equals(bounds.outMimeType))j.ext="png";
                 if("image/jpeg".equals(bounds.outMimeType))j.ext="jpg";
             }
-            if(j.mode.equals("stream")||j.mode.equals("direct")&&kind(j.ext).equals("فيديو")){
+            if(j.mode.equals("stream")||j.mode.equals("direct")&&kind(j.ext).equals(t(R.string.video))){
                 android.media.MediaMetadataRetriever retriever=new android.media.MediaMetadataRetriever();
                 long length=0;int w=0,h=0;
                 try{retriever.setDataSource(f.toString());
@@ -208,18 +210,22 @@ public class Transfers extends Service {
                     h=Integer.parseInt(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
                     length=Long.parseLong(retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));}
                 catch(Exception ignored){}finally{retriever.release();}
-                if(j.exactBytes>0&&f.length()!=j.exactBytes){f.delete();throw new IOException("حجم الملف لا يطابق مسار تيك توك المختار. أعد تحليل الرابط.");}
+                if(j.source!=null&&j.source.startsWith("https://www.instagram.com/stories/")&&(w<=0||h<=0||length<=0)){
+                    f.delete();new File(dir,"complete").delete();
+                    throw new IOException(t(R.string.invalid_story_video));
+                }
+                if(j.exactBytes>0&&f.length()!=j.exactBytes){f.delete();throw new IOException(t(R.string.file_size_differs_from_the_selected));}
                 if(w>0&&h>0){
                     j.resolution=w+" × "+h;
-                    if(Math.min(w,h)<Math.min(j.width,j.height)||(j.exactBytes<=0&&Math.max(w,h)<Math.max(j.width,j.height))){f.delete();throw new IOException("أعاد الموقع دقة أقل من اختيارك. اختر صيغة أخرى.");}
+                    if(Math.min(w,h)<Math.min(j.width,j.height)||(j.exactBytes<=0&&Math.max(w,h)<Math.max(j.width,j.height))){f.delete();throw new IOException(t(R.string.the_site_returned_a_lower_resolution));}
                 }
                 if(j.duration==0&&length>0)j.duration=length/1000d;
-                if(length>0&&length+Math.max(1800,j.duration*5)<j.duration*1000){f.delete();throw new IOException("الملف أقصر من المدة المعلنة. أعد المحاولة.");}
+                if(length>0&&length+Math.max(1800,j.duration*5)<j.duration*1000){f.delete();throw new IOException(t(R.string.file_shorter_than_advertised_try_again));}
             }
-            j.progress(-1,"جارٍ الحفظ");publish(j,f);Library.finish(this,j);
+            j.progress(-1,t(R.string.saving));publish(j,f);Library.finish(this,j);
             erase(dir);
         }catch(Exception e){
-            j.status=j.stopped?"paused":"failed";j.note=j.stopped?"متوقف مؤقتًا":error(e);
+            j.status=j.stopped?"paused":"failed";j.note=j.stopped?t(R.string.paused):error(e);
         }finally{
             j.http=null;if(lock.isHeld())lock.release();save(this);
             if(!j.active())nm.notify(j.id.hashCode(),notice(j.name,j.note,100));
@@ -229,9 +235,9 @@ public class Transfers extends Service {
         long start=j.tag.isEmpty()?0:file.length();HttpURLConnection h;
         try{h=open(j.url,j,start,j.tag);}catch(Exception e){if(start==0)throw e;start=0;h=open(j.url,j,0,"");}
         try{
-            if(type(h).contains("html")&&!j.ext.matches("html?"))throw new IOException("أعاد الموقع صفحة بدلًا من الملف");
+            if(type(h).contains("html")&&!j.ext.matches("html?"))throw new IOException(t(R.string.the_site_returned_a_page_instead));
             boolean resume=h.getResponseCode()==206&&start>0&&String.valueOf(h.getHeaderField("Content-Range")).startsWith("bytes "+start+"-");
-            if(!resume){if(h.getResponseCode()==206&&start>0)throw new IOException("تعذّر استئناف الملف");start=0;}
+            if(!resume){if(h.getResponseCode()==206&&start>0)throw new IOException(t(R.string.could_not_resume_file));start=0;}
             String tag=h.getHeaderField("ETag");if(tag==null||tag.startsWith("W/"))tag=h.getHeaderField("Last-Modified");j.tag=tag==null?"":tag;
             long expected=h.getContentLengthLong();if(expected>0)expected+=start;
             long pos=start,t=SystemClock.elapsedRealtime();byte[] buf=new byte[131072];
@@ -245,7 +251,7 @@ public class Transfers extends Service {
                     }
                 }
             }
-            if(expected>0&&pos!=expected)throw new IOException("انقطع الاتصال قبل اكتمال الملف");
+            if(expected>0&&pos!=expected)throw new IOException(t(R.string.connection_lost_before_the_download_finished));
         }finally{h.disconnect();j.http=null;}
     }
     void publish(Job j,File file)throws Exception{
@@ -256,13 +262,13 @@ public class Transfers extends Service {
         v.put(MediaStore.MediaColumns.RELATIVE_PATH,Environment.DIRECTORY_DOWNLOADS+"/VidFetch");
         v.put(MediaStore.MediaColumns.IS_PENDING,1);
         ContentResolver cr=getContentResolver();Uri uri=cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,v);
-        if(uri==null)throw new IOException("تعذّر إنشاء الملف");
+        if(uri==null)throw new IOException(t(R.string.could_not_create_file));
         try{
             try(InputStream in=new FileInputStream(file);OutputStream out=cr.openOutputStream(uri)){
                 byte[] buf=new byte[131072];int n;while((n=in.read(buf))!=-1){j.check();out.write(buf,0,n);}
             }
             j.check();v.clear();v.put(MediaStore.MediaColumns.IS_PENDING,0);
-            if(cr.update(uri,v,null,null)<1)throw new IOException("تعذّر نشر الملف");
+            if(cr.update(uri,v,null,null)<1)throw new IOException(t(R.string.could_not_publish_file));
             if(!j.source.isEmpty())j.url=j.source;
             j.path=Library.ROOT+"VidFetch/";j.uri=uri.toString();j.ext=e;j.bytes=file.length();
         }catch(Exception e1){cr.delete(uri,null,null);throw e1;}
